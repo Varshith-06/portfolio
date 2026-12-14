@@ -815,3 +815,166 @@ receipt-num {
     padding-bottom: 0.2rem !important;
   }
 }
+
+/* ---------- Case study prose ---------- */
+
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.cs__body h2 {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.cs__body p,
+.cs__body li {
+  font-size: 1.03rem;
+  line-height: 1.68;
+}
+
+.rnum--prose .rnum__link,
+.rnum--prose .rnum__btn {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration-thickness: 1.5px;
+}
+
+.cs-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin-top: 1.25rem !important;
+  font-size: 0.8rem !important;
+  color: var(--ink-2);
+}
+
+.cs-source .rnum--tag .rnum__link,
+.cs-source .rnum--tag .rnum__btn {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.cs-source__note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.05em 0.3em;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.1rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: inherit;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--ink-2);
+  white-space: nowrap;
+}
+
+.prose td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose td.n,
+.prose th.n {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.prose blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--pen);
+  color: var(--ink);
+}
+
+/* Bluffhouse replay */
+
+.replay {
+  margin: 2rem 0;
+}
+
+.replay__stage {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.replay__poster {
+  display: block;
+  height: 100%;
+}
+
+.replay__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.replay__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 1px 1px 0 var(--rule);
+}
+
+.replay__stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.replay .figcap {
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,95 @@
+---
+summary: >-
+  Monsoon rain can saturate the soil within two weeks, and military movements are planned days ahead. Terracast
+  forecasts soil strength on the Pachmarhi plateau up to seven days out from weather history alone. A route planner
+  then avoids the ground that will be impassable on the day of travel, not the ground that is impassable today.
+description: >-
+  A hybrid GRU–Ridge model forecasts soil strength 1–7 days ahead (R² 0.922). Its route planner cuts trips into
+  impassable terrain by 27%. Accepted at the MINDS Workshop @ COMSNETS 2027.
+---
+
+import leaderboard from '../../assets/terracast/f2_leaderboard_h7.png';
+
+## The decision chain
+
+The weather record doesn't contain trafficability, so I derive it in steps:
+
+```text
+rainfall + evaporative demand
+   ↓  integrated by ERA5-Land
+soil moisture, 0–7 cm and 7–28 cm
+   ↓  soil wetness index, weighted 0.35 / 0.65
+Rating Cone Index (RCI): soil bearing strength
+   ↓  compared with each vehicle's cone index
+GO / SLOW-GO / NO-GO
+```
+
+A vehicle moves freely if the soil's cone index clears its 50-pass requirement. It struggles between its 1-pass and 50-pass requirements, and gets stuck below the 1-pass one.
+
+The paper groups vehicles into five bands, A to E, by their 1-pass requirement. Wheeled trucks in band E are NO-GO on 34% of days. Light tracked vehicles in band A are NO-GO on 13%.
+
+<Source r="tcReadme" note="§ What is being predicted" />
+
+## Forecast setting
+
+The setting is operational, with no numerical weather prediction available. Every feature at forecast time t uses observations up to t only. The only known-future inputs are calendar terms.
+
+Models forecast all seven days ahead directly, with no recursive rollout. The record covers 11 years, 2015 to 2025, split by year: 2015–2021 to train, 2022–2023 to validate, and 2024–2025 held out for test.
+
+<Source r="tcReadme" note="§ Forecast setting" />
+
+## Models compared
+
+I tested 22 forecasting models and rules on the same inputs and years. They range from persistence and climatology through ARIMAX, Ridge and LightGBM to LSTM, GRU, TCN, N-BEATS, a Transformer and a Temporal Fusion Transformer. Deep models trained on an RTX 4060 with three seeds each.
+
+The deployed forecaster averages three GRU networks over a 60-day window and combines them with a Ridge model. A nonlinear sequence model and a linear feature model make errors that partly cancel.
+
+It has the second-lowest error averaged over the seven lead times, after the Temporal Fusion Transformer. It does that with a sixth of the parameters: <N r="tcPaper" note="Table: GRU–Ridge hyperparameters, 531,228 parameters">531k</N>.
+
+<Source r="tcPaper" note="§ Model Selection" />
+
+## Results
+
+Soil strength forecasts reach <N r="tcPaper">R² 0.922</N>. Each monsoon, soil strength drops by over 100 psi within two weeks and recovers over about two months. Bands with a higher requirement return to GO later.
+
+At equal recall of NO-GO days, the forecast makes 23–45% fewer false NO-GO calls than persistence with the same margin rule, in every band.
+
+<RepoFig
+  src={leaderboard}
+  n={2}
+  caption="Skill against persistence at 7 days, for the earlier model comparison. Axis labels say kPa; the repo notes the values are psi-convention units"
+  alt="Horizontal bar chart of RMSE skill against persistence at a 7-day lead. TCN, the top-3 ensemble and N-BEATS lead at about 20 to 24%; persistence sits at zero; climatology and seasonal naive are far below it."
+  repo="terracast"
+  path="outputs/forecasting/figures/f2_leaderboard_h7.png"
+/>
+
+<Source repo="terracast" path="paper/comsnets_2027/COMSNETS_2027.tex" note="§ Results by Vehicle Band" />
+
+## Route backtest
+
+I planned 30 trips of at least 8 km for every test day, band and lead time. Each was scored on the true ground of the travel day. A trip is "stuck" if its route crosses NO-GO ground, and "held" if no route was planned although one existed.
+
+Planning on terrain alone sends 35.5% of trips into NO-GO ground. Planning on today's map, as earlier work does, is far better. At seven days, the forecast beats it on both errors: <N r="tcPlanner">27%</N> fewer trips stuck and <N r="tcPlanner" note="h = 7: held_rate, ours vs Today (Liu et al.)">22%</N> fewer held.
+
+Convoys add one more effect: each pass weakens the track. In the wear-aware mode, each vehicle plans its route on the track left by those before it. A replan takes about 19 ms on a 76,218-cell grid, and a standalone edge runtime bundles the two models.
+
+<Source r="tcPlanner" note="backtest table and convoy timing" />
+
+## What almost fooled me
+
+Soil strength has a lag-1 autocorrelation of 0.99. A model predicting tomorrow's level directly learns to copy yesterday and looks good doing it. So every learned model predicts the change, and persistence becomes the zero baseline.
+
+The second trap was a number I had to retire. An early rule read the forecast's 10th percentile and caught 91.4% of NO-GO days. It got there by calling NO-GO on 27.6% of days, against a true rate of 19.2%. Its margin was also unstable across years.
+
+The README now says not to quote it. Recall is now fixed at 90% by a margin tuned on one test year, and models are compared on false alarms.
+
+<Source r="tcReadme" note="§ Headline result (superseded) and § Forecast setting" />
+
+## Limits
+
+- **Soil moisture is modelled, not observed.** It's an unassimilated ERA5-Land state, and the target inherits that. Field cone-penetrometer readings would be needed to calibrate it.
+- **One grid cell.** The record is a single ~9 km cell. Slope, vegetation, drainage and soil texture matter in the field and aren't in the weather data.
+- **Doctrinal thresholds.** Vehicle cone indices are reference values, not measured for specific vehicles.
+- **Wide intervals.** The 7-day gains have 95% intervals of 11–54% and 6–37%. At three days, both intervals include zero.
+- **Simpler models route as well.** Ridge and ARIMAX send about as many trips wrong as the GRU–Ridge model does.
+- **No weather forecast as input.** No planner here foresees the day the monsoon breaks; the gain comes around the transitions.

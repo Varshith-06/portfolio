@@ -1,0 +1,16 @@
+---
+// Closes a case study section: the file the section's other numbers come from.
+import Receipt from '../Receipt.astro';
+import { resolveReceipt, type ReceiptRef } from '../../data/receipts';
+
+type Props = ReceiptRef;
+const r = resolveReceipt(Astro.props);
+// Long file names are shortened for display; the link keeps the full path.
+const shown = r.path.length > 40 ? `${r.path.slice(0, 18)}…${r.path.slice(-14)}` : r.path;
+---
+
+<p class="cs-source">
+  <span class="label">Source</span>
+  <Receipt receipt={r} bare class="rnum--tag">{`${r.repo}/${shown}`}</Receipt>
+  {r.note && <span class="cs-source__note">{r.note}</span>}
+</p>

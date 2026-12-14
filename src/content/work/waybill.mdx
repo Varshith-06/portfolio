@@ -1,0 +1,101 @@
+---
+summary: >-
+  When an agent crashes mid-task, what happens to the model call it was waiting on? I crash-tested six frameworks
+  to find out. Most crashes repeated the call, usually without telling anyone. Some engines answered a changed prompt
+  with an old reply. Then I built Waybill, a runtime where neither happens.
+description: >-
+  I crash-tested six agent frameworks with 8,000+ kills, found silent repeated model calls and wrong replies, and
+  built Waybill, a runtime that fixes both.
+---
+
+## Two gaps at the model call
+
+An agent is a loop of model and tool calls, and it can crash anywhere in that loop. Frameworks recover in units: a node, an activity, a step. Each unit is either skipped or re-run as a whole.
+
+That leaves two gaps at the model call. The first is the call in flight. The provider may still be working on it, but the caller has no reply. On resume, the call goes out again.
+
+The second gap is the recorded reply. After a restart, the prompt may have changed, because it carries a timestamp or retrieved context. An engine that matches recorded replies by position hands back the answer to the old prompt. Nothing reports it.
+
+<Source r="waybillPaper" note="§ I, Introduction" />
+
+## The crash test
+
+I killed agents at random moments and counted the calls each provider received. Six frameworks: LangGraph, CrewAI, AutoGen, Temporal, DBOS and Prefect. Each ran the recovery path its own documentation describes.
+
+The kills ran against a stand-in provider that logs every request to SQLite, and against hosted models on Groq. Groq's quota header grows by a fixed step per admitted request. Two one-token probes therefore give an exact count of the calls in between.
+
+Across all studies that came to <N r="waybillPaper" note="Table II, sum of the Crashes column">8,239</N> crashes. With one recovery unit per call, <N r="waybillPaper" note="§ V-A: 60% of 215 hosted crashes">60%</N> of hosted crashes repeated the model call. Most of those repeats were silent: <N r="waybillPaper" note="§ V-A(e): 94 of 128">73%</N> came from frameworks that give the application no signal.
+
+The changed-prompt test was worse. With every prompt changed after a restart, Temporal returned replies to old prompts in <N r="waybillPaper" note="Table IV">20 of 20</N> crashes. DBOS and LangGraph's functional API did it in 17 of 20 each. The runs exited normally.
+
+<Source r="waybillPaper" note="§ IV and § V, Tables II–IV" />
+
+## Design
+
+**Agents are processes.** Every agent is its own OS process. It never holds a reference to the kernel or to another agent. Every tool call, model call and message crosses a syscall boundary as JSON.
+
+**Intent journaling.** Before dispatching a call, the kernel writes an intent row. The transaction that journals the reply also settles the intent. After a crash, the one open intent marks the one call whose outcome is unknown.
+
+**Adoption and couriers.** If an agent dies alone, the kernel lets its call finish and hands the reply to the restarted agent. If the whole runtime dies, a courier process carries the call instead. It lives in its own session, outside the crash.
+
+**Replies bound to requests.** Each journal entry stores a SHA-256 fingerprint of the request. If the restarted agent asks something different, the old reply is dropped and the new call is made and billed.
+
+**The capability ceiling.** An agent can't grant a child more than it holds. I let gpt-oss-120b write its own attacks, including prompt injection through tool output. There were <N r="waybillReadme" note="§ The ceiling, under attack; § At a glance">0 of 14</N> escapes, counting four attacks from hostile MCP servers. A control run with `shell` granted must trip the detector, so the benchmark can fail.
+
+**MCP in both directions.** Any MCP server mounts as a capability, such as `mcp:github`, and is checked and journaled like any other tool. Waybill is also an MCP server, so Claude Code can run teams on it.
+
+Because an agent's identity is JSON, a planner can invent the team at runtime:
+
+```text
+$ agent ps
+PID  NAME      STATUS    PERMS       EVENTS
+1    Planner   Running   filesystem  -
+2    Surveyor  Running   filesystem  pub:MeasurementsReady
+3    Analyst   Waiting   -           pub:AnalysisReady sub:MeasurementsReady
+```
+
+Nobody wrote a `Surveyor` class. The planner invented both agents and the event names that wire them together.
+
+With adoption and couriers on, crashes that repeated a call went from <N r="waybillPaper" note="Table V">287 of 380</N> to zero. On long calls of 10 and 30 seconds, none of 320 crashes repeated a call.
+
+<Source r="waybillPaper" note="§ III and § V-D, Tables V–VI" />
+
+## Against Temporal
+
+Temporal is the honest peer: it also crosses a real boundary on every step. LangGraph, CrewAI and AutoGen run a step as a function call in one process. Comparing timings with them would flatter nobody.
+
+| | Waybill | Temporal |
+| --- | --- | --- |
+| Per durable step | 10.6 ms | 68.7 ms |
+| Approve to agent finished | 2.2 ms | 7.3 ms |
+| Overhead with 600 ms steps | +3.5% | +3.4% |
+
+The last row is the one a real workload feels. A process boundary costs milliseconds; a model call costs hundreds. Temporal also buys durability across machines, which Waybill doesn't attempt.
+
+<Source r="waybillReadme" note="§ Speed: against Temporal only" />
+
+## Honest trade-offs
+
+- Each agent costs about 100 ms to start and tens of MB. Ten thousand trivial agents is not this system.
+- One kernel over SQLite: one machine, one writer, no failover.
+- Calls are non-streaming.
+- Agent parameters must survive `json.dumps`. That discipline is what makes recovery work, but it is a discipline.
+
+<Source r="waybillReadme" note="§ A runtime, not a library" />
+
+## What almost fooled me
+
+I assumed idempotency keys solved the call in flight. The standard fix for a repeated remote call is a key the receiver uses to deduplicate.
+
+So I probed four inference services with pairs of requests that shared a key. Groq, OpenRouter, Google and Cohere all ignored it. Worse, keys can hide the repeat. With keys on, Waybill trusted them and re-issued without a flag. All 14 of its keyed duplicates on Groq were silent.
+
+That is why Waybill keeps the reply instead of trusting the provider, and keeps its flag even when it sends a key.
+
+<Source r="waybillPaper" note="§ V-B, RQ2" />
+
+## Limits
+
+- Every experiment ran on one laptop, under Windows 11 and WSL 2.
+- Hosted runs used free tiers and small models. Cohere and Gemini expose no admission count, so those counts are sends, an upper bound.
+- Couriers stop helping when the crash reaches them: a stopped VM, a killed PID namespace, or systemd's default kill. The repeat is then flagged, not prevented.
+- The paper is single-author and under review at the AGENT Workshop at ICSE 2027.

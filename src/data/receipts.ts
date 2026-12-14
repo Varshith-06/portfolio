@@ -40,3 +40,15 @@ export const R = {
   tcPlanner: receipt('terracast', 'outputs/planner/run.log', 'h = 7: ours vs Today (Liu et al.)'),
   tcReadme: receipt('terracast', 'README.md'),
 } as const;
+
+/** How MDX names a receipt: a key into R, or a repo and path. A note overrides R's. */
+export type ReceiptRef = { r?: keyof typeof R; repo?: string; path?: string; note?: string };
+
+export function resolveReceipt({ r, repo, path, note }: ReceiptRef): Receipt {
+  if (r) {
+    const base = R[r];
+    return note ? { ...base, note } : base;
+  }
+  if (!repo || !path) throw new Error('A receipt needs r, or repo and path');
+  return receipt(repo, path, note);
+}

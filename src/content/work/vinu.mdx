@@ -1,0 +1,117 @@
+---
+summary: >-
+  I fine-tuned whisper-small with LoRA on about 47 hours of Telugu speech. I wrote a scorer that doesn't split
+  Telugu words, and shipped an INT8 build that runs on a laptop CPU. The hardest part was deciding which number to
+  believe.
+description: >-
+  LoRA took whisper-small from 154% to 32.4% WER on Telugu under a Telugu-safe scorer. The INT8 build runs at 3.9×
+  real time on a laptop CPU.
+---
+
+import werVsRtfx from '../../assets/vinu/wer_vs_rtfx.png';
+
+## Zero-shot fails
+
+Out of the box, whisper-small does not transcribe Telugu. About three quarters of its outputs are repetition loops that run to the 448-token limit. Over half come out mostly in Kannada script.
+
+Insertions then push the word error rate past 100%. Zero-shot WER on FLEURS test was <N r="vinuWer" note="row: zeroshot · test_fleurs · norm_te">154.2%</N>.
+
+<Source r="vinuReadme" note="§ Results" />
+
+## Data
+
+I trained on three public sets: FLEURS, OpenSLR 66 and the first eight Kathbath shards. Together that is 23,871 clips and 46.9 hours of audio.
+
+FLEURS test is the headline benchmark: 471 clips that are never trained on or used for selection. Kathbath's `valid` split is the second benchmark, since its test split is not on the Hub. A 300-clip slice of the training pool picks the checkpoint, and nothing else.
+
+<Source r="vinuReadme" note="§ Data" />
+
+## Training
+
+LoRA with r = 32 and alpha = 64 on the attention and MLP layers of both encoder and decoder. That is 12,976,128 trainable parameters, about 5% of the model.
+
+The run took 4,000 steps, about 5 hours on an 8 GB laptop GPU under WSL2. It crashed three times: one CUDA fault and two kills under host memory pressure.
+
+Each time I resumed from the last checkpoint. Resuming restores the optimiser, scheduler, random state and data order. So the result is the same 4,000-step run, not three stitched ones.
+
+<Source r="vinuReadme" note="§ Training" />
+
+## Scoring with a Telugu-safe normaliser
+
+Whisper's `BasicTextNormalizer` replaces every Unicode combining mark with a space. Telugu vowel signs and the virama are combining marks. So one Telugu word becomes several short fragments, which are easy to match.
+
+My normaliser, `norm_te`, applies NFC, drops zero-width joiners and strips only punctuation and symbols. Confidence intervals are 95% bootstraps over utterances, with 1,000 resamples.
+
+<Source r="vinuReadme" note="§ Scoring: why a custom normaliser" />
+
+## Results under both normalisers
+
+I report every WER under both normalisers, so a gain can't be a normalisation artefact.
+
+| Model | WER, `norm_te` (95% CI) | WER, Whisper default | CER, `norm_te` |
+| --- | --- | --- | --- |
+| Zero-shot | 154.2% (139.8–170.6) | 197.7% | 164.6% |
+| LoRA, 2k steps | 44.2% (41.9–46.9) | 19.3% | 13.8% |
+| LoRA, 4k steps | 32.4% (30.7–34.3) | 13.3% | 9.8% |
+
+FLEURS test. The selected model scores <N r="vinuWer">32.4%</N> under `norm_te`. The default normaliser reports <N r="vinuWerBasic">13.3%</N> for the same outputs. That number is not better accuracy.
+
+<Source r="vinuWer" note="columns: normaliser, split, wer, ci_low, ci_high" />
+
+## Where the errors are
+
+**Unseen speakers.** Half of Kathbath's benchmark speakers also appear in its training shards. On those, WER is 29.0%. On the 10 unseen speakers it is <N repo="Vinu" path="README.md" note="§ Where the errors are">37.0%</N>, the honest number for new voices.
+
+**Spelling variants.** 79 of the 115 top Kathbath substitutions are two spellings of one word, like తరువాత and తర్వాత. Part of the WER is inconsistent references, not mishearing.
+
+**Numbers and Latin script.** FLEURS references write digits and abbreviations like "km". The model writes them out in Telugu. That makes 64% of number tokens wrong, against 28% of Telugu words.
+
+**Long clips.** WER is flat at 28–33% up to 20 seconds, then rises to 43% on the 8 longer clips. Those get cut short.
+
+<Source r="vinuReadme" note="§ Where the errors are (4k model)" />
+
+## Deployment
+
+I merged the adapter into whisper-small and converted it to CTranslate2 at three precisions. Each configuration ran one clip at a time on the 471 FLEURS test clips.
+
+| Configuration | Device | WER | p50 latency | Real time | Memory |
+| --- | --- | --- | --- | --- | --- |
+| Transformers FP16 | RTX 4060 | 32.5% | 1,911 ms | 5.4× | 710 MB |
+| CTranslate2 FP16 | RTX 4060 | 32.0% | 886 ms | 11.8× | 854 MB |
+| CTranslate2 INT8/FP16 | RTX 4060 | 31.9% | 1,042 ms | 9.9× | 583 MB |
+| INT8/FP16, beam 5 | RTX 4060 | 31.3% | 1,321 ms | 7.9× | 662 MB |
+| CTranslate2 INT8 | Laptop CPU | 31.9% | 2,666 ms | 3.9× | 308 MB |
+| INT8, beam 5 | Laptop CPU | 31.4% | 4,007 ms | 2.5× | 469 MB |
+
+CTranslate2 is <N r="vinuBenchGpu">2.2×</N> faster than Transformers on the GPU, with WER inside the same interval. INT8 halves the size on disk and costs nothing measurable.
+
+The CPU row is the one I care about. On 8 threads of a Ryzen 7 7840HS it runs at <N r="vinuBench">3.9×</N> real time in 308 MB. Beam search buys about half a point, inside the interval, for 20–35% less throughput.
+
+<RepoFig
+  src={werVsRtfx}
+  n={2}
+  caption="WER against real-time factor for the six configurations"
+  alt="Scatter plot of WER against real-time factor. All six configurations sit near 31 to 33% WER; CTranslate2 FP16 on the GPU is fastest and INT8 on the CPU is slowest."
+  repo="Vinu"
+  path="results/wer_vs_rtfx.png"
+/>
+
+<Source r="vinuBench" note="all six rows" />
+
+## What almost fooled me
+
+Two numbers looked better than they were.
+
+The first was <N r="vinuWerBasic">13.3%</N> WER. Model cards that use Whisper's default normaliser report numbers like it. It comes from splitting every Telugu word into fragments, so I report `norm_te` as the headline and both in the CSV.
+
+The second went the other way. After conversion, CTranslate2 read <N r="vinuDeploy">42.0%</N> WER. CTranslate2 4.8.3 generates only half the maximum length by default. Telugu costs several tokens per word, so 103 of 471 transcripts came out cut short, many mid-word. Asking for twice the length fixed it: 32.0%.
+
+<Source r="vinuDeploy" />
+
+## Limits
+
+- **Not converged.** Validation WER fell 4.5 points between the 3k and 4k checkpoints. A longer run would probably do better.
+- **One seed.** One run and one hyperparameter setting. The intervals cover test sampling, not training variance.
+- **Clips up to 30 seconds.** Long-form audio with chunking or voice activity detection is not evaluated.
+- **No head-to-head.** Published Telugu whisper-small numbers don't state their normaliser, so I make no comparison.
+- **Latency is indicative.** Clocks were not locked and the laptop was in normal use.

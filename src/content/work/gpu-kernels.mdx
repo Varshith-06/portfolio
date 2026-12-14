@@ -1,0 +1,161 @@
+---
+summary: >-
+  I wrote FP32 matrix multiply and softmax in OpenCL for a laptop RTX 4060, from naive kernels to tuned ones. Each step
+  had to be explained by a measurement, not by what the textbook says should happen. The register-blocked GEMM reaches
+  91% of CLBlast. A port to HIP runs on the laptop's integrated Radeon.
+description: >-
+  FP32 GEMM and softmax in OpenCL, from 813 to 5,220 GFLOPS on an RTX 4060 (91% of CLBlast). Every step is explained
+  by a measurement.
+---
+
+import ladder from '../../assets/gpu/exp1_ladder.png';
+import coalescing from '../../assets/gpu/exp2_coalescing.png';
+import roofline from '../../assets/gpu/exp6_roofline.png';
+import attention from '../../assets/gpu/exp7_attention.png';
+import loopOrders from '../../assets/gpu/exp2_loop_orders.png';
+
+## Method
+
+Every number is the median of 20 timed launches after one warm-up, from GPU-side profiling events. Copies are timed separately. Every configuration is checked against a double-precision CPU reference before its time counts.
+
+Laptop clocks follow temperature, so I logged the SM clock during every experiment. The GEMM ladder ran at a median 2,220 MHz and 86 °C. At that clock, peak FP32 is 3,072 lanes × 2 FLOPs × 2.22 GHz = 13,640 GFLOPS.
+
+The test suite runs 529 checks on the RTX 4060. One of them multiplies by the identity matrix, so the answer must be exact. Tolerances can hide swapped indices; the identity can't.
+
+<Source r="gpuReadme" note="§ Machine; § Tests and CI" />
+
+## The ladder
+
+| Kernel | GFLOPS at N = 4096 | Share of peak |
+| --- | --- | --- |
+| Naive | 813 | 6.0% |
+| Local-memory tiling | 1,063 | 7.8% |
+| 2D register blocking | 5,220 | 38.3% |
+| CLBlast 1.7.0 (reference) | 5,764 | 42.3% |
+| cuBLAS via PyTorch (ceiling) | 7,092 | 51.3% |
+
+**Tiling buys only 1.3×.** The naive kernel already gets much of the reuse from L2. And the tiled inner loop does two local-memory loads per FMA, so local-memory bandwidth limits it. The PTX confirms it: 32 shared loads against 16 FMAs.
+
+**Register blocking is the big step.** Each work-item keeps an 8 × 8 block of C in registers. That is 16 local loads for 64 FMAs, a quarter of a load per FMA instead of two. It reaches <N r="gpuLadder" note="N = 4096, gemm_reg">5,220</N> GFLOPS.
+
+A 54-point tuning grid found the ridge. Bigger blocks cut local loads, until register pressure drops the number of warps that fit on an SM.
+
+<RepoFig
+  src={ladder}
+  n={2}
+  caption="GFLOPS against N for each kernel and the two references"
+  alt="Line chart of GFLOPS against matrix size. The register-blocked kernel climbs to about 5,200 GFLOPS, close to CLBlast and below cuBLAS; naive and tiled stay near 1,000."
+  repo="matmul-gpu"
+  path="results/exp1_ladder.png"
+/>
+
+<Source r="gpuReadme" note="§ GEMM, step by step" />
+
+## The coalescing experiment
+
+`gemm_naive_bad` is the naive kernel with two indices swapped. Same arithmetic, same answer. With 32 × 8 work-groups at N = 2048, it is <N repo="matmul-gpu" path="results/exp2_coalescing.csv" note="N = 2048, local size 32 × 8">8.2×</N> slower.
+
+The ratio tracks how many distinct rows one warp touches: 8, 16 or 32. Each distinct row costs a separate memory transaction. It's the CPU lesson again: access order beats arithmetic.
+
+<RepoFig
+  src={coalescing}
+  n={3}
+  caption="Coalesced against uncoalesced naive GEMM, by work-group shape"
+  alt="Bar chart comparing coalesced and uncoalesced naive kernels; the gap grows with the number of rows a warp touches, up to 8.2 times."
+  repo="matmul-gpu"
+  path="results/exp2_coalescing.png"
+/>
+
+<Source repo="matmul-gpu" path="results/exp2_coalescing.csv" />
+
+## Softmax and the roofline
+
+Softmax moves 8 bytes per element at minimum: read once, write once. So the best possible rate is the 256 GB/s memory bandwidth. The work-group kernel reaches <N repo="matmul-gpu" path="results/exp4_softmax.csv" note="4096 × 4096, softmax_wg, WG = 256">230 GB/s</N>, 90% of it.
+
+The online variant reads the input once less, but runs no faster. A row is 8 to 64 KB, so the second read hits cache. Saving a pass only pays when a row can't stay cached, as in attention.
+
+<RepoFig
+  src={roofline}
+  n={4}
+  caption="Roofline: every kernel against bandwidth and compute ceilings"
+  alt="Roofline plot. Naive GEMM and two softmax kernels sit above the bandwidth roof, because of cache reuse; the GEMM kernels from tiling on sit past the ridge but below the compute roof."
+  repo="matmul-gpu"
+  path="results/exp6_roofline.png"
+/>
+
+Points above the bandwidth roof are getting cache reuse the model doesn't count. Every GEMM from tiling onward is past the DRAM limit, yet well below the compute roof. What limits them is on-chip.
+
+<Source r="gpuReadme" note="§ Softmax, step by step; § Roofline" />
+
+## The attention step
+
+One head, d = 64: O = softmax(QKᵀ/√d)V. The unfused version runs a separate pass to scale the L × L score matrix. The fused version passes the scale into the online softmax.
+
+At L = 4096 the score matrix is 64 MB and no longer fits in L2. The separate scale pass then costs a full DRAM round trip, as much as the softmax itself. Fusing it makes the head <N repo="matmul-gpu" path="results/exp7_attention.csv" note="L = 4096: 2.784 ms unfused, 2.176 ms fused">22%</N> faster.
+
+<RepoFig
+  src={attention}
+  n={5}
+  caption="Unfused against fused attention, by sequence length"
+  alt="Bar chart of attention time for unfused and fused versions at L = 1024, 2048 and 4096; the gap is small until 4096, where fusing saves 22%."
+  repo="matmul-gpu"
+  path="results/exp7_attention.png"
+/>
+
+<Source repo="matmul-gpu" path="results/exp7_attention.csv" />
+
+## HIP on RDNA 3
+
+I ported the register-blocked kernel to HIP and ran it on the laptop's integrated Radeon 780M under ROCm in WSL2. It reaches <N r="gpuReadme" note="§ HIP port on the Radeon 780M, interleaved head-to-head">1,511</N> GFLOPS at N = 4096, 96.5% of the same kernel through AMD's OpenCL driver.
+
+The best tile moved only in its k depth, from 8 to 16. The compiler explains why: depth 16 pairs 60 of 64 FMAs into dual-issue instructions. Depth 8 pairs only 39%.
+
+Getting there took one unofficial step. ROCm's WSL library didn't recognise this chip until I added its PCI ID by hand. rocBLAS ran only under a version override, so every rocBLAS number carries that label.
+
+<Source r="gpuReadme" note="§ HIP port on the Radeon 780M" />
+
+## The gap to cuBLAS
+
+The kernel reaches 74% of cuBLAS at N = 4096. A production GEMM does four things this one doesn't:
+
+- 128-bit vector loads, where this kernel issues one scalar load per value.
+- Double buffering, so global latency hides behind FMAs.
+- Tighter register use, so blocks this size don't cap the SM at a third of its warps.
+- A different tile per shape. At N = 256, the simple tiled kernel beats mine.
+
+<Source r="gpuReadme" note="§ The gap to cuBLAS" />
+
+## The CPU prequel
+
+Before the GPU, I did the same on a CPU, in C++17 with an AVX2/FMA micro-kernel. On 8 Zen 3 cores it goes from 0.30 to <N repo="matmul-cpu" path="results/exp1_ladder.csv" note="N = 2048: naive vs simd + tiled + threaded">414</N> GFLOPS, 45% of peak. OpenBLAS reaches 91%.
+
+Loop order alone gives 78× at N = 2048. Swapping the two inner loops changes no arithmetic, but every fetched byte gets used and the compiler can vectorise.
+
+<RepoFig
+  src={loopOrders}
+  n={6}
+  caption="The six loop orders of the same multiply, CPU, N = 1024"
+  alt="Bar chart of the six loop nestings; the two with stride-1 inner loops reach about 25 GFLOPS, the others fall to between 0.16 and 0.5."
+  repo="matmul-cpu"
+  path="results/exp2_loop_orders.png"
+/>
+
+<Source r="cpuReadme" note="§ Headline results; § Loop orders" />
+
+## What almost fooled me
+
+The first CLBlast number said 281 TFLOPS at N = 4096. That is 20 times the chip's peak. The event CLBlast returns covers only its last internal kernel. I now time CLBlast on the host, from an idle queue to `finish()`.
+
+The naive kernel fooled me the other way. It does 0.25 FLOPs per byte it loads, so DRAM alone caps it at 64 GFLOPS. It measured <N r="gpuLadder" note="N = 4096, gemm_naive">813</N>. Neighbouring warps reread the same rows and columns, and the L2 cache was tiling for free.
+
+On the Radeon, I guessed the kernel was DRAM-bound, because its modelled ceiling matched what it reached. Bigger tiles with more reuse per byte ran no faster. So the limit is on-chip, and without counters I can't say where.
+
+<Source r="gpuReadme" note="§ Reference ceilings; § 1. Naive" />
+
+## Limits
+
+- **One laptop GPU, FP32 only,** square row-major matrices.
+- **No hardware counters.** Nsight Compute doesn't profile OpenCL kernels. Explanations rest on GFLOPS, bandwidth, register counts and PTX.
+- **CLBlast ran untuned,** with its default parameters.
+- **CI checks correctness, not speed.** It runs on a CPU OpenCL driver, which may miss a race only a GPU exposes.
+- **The CPU prequel ran on a cloud VM,** not this laptop, so there is no same-machine crossover.

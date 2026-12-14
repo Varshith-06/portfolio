@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import N from '../../components/mdx/N.astro';
+import Source from '../../components/mdx/Source.astro';
+import RepoFig from '../../components/mdx/RepoFig.astro';
+import ReplayEmbed from '../../components/mdx/ReplayEmbed.astro';
+import Table from '../../components/mdx/Table.astro';
+import { projects } from '../../data/projects';
+import type { ProjectId } from '../../data/types';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work');
+  return entries.map((entry) => {
+    const project = projects[entry.id as ProjectId];
+    if (!project?.caseStudy) throw new Error(`src/content/work/${entry.id}.mdx has no case-study project in projects.ts`);
+    return { params: { slug: entry.id }, props: { entry, project } };
+  });
+}
+
+const { entry, project } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<CaseStudy project={project} summary={entry.data.summary} description={entry.data.description} headings={headings}>
+  <Content components={{ N, Source, RepoFig, ReplayEmbed, table: Table }} />
+</CaseStudy>

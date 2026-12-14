@@ -1,0 +1,111 @@
+---
+summary: >-
+  Bluffhouse seats language models at a no-limit hold'em table with five ways to talk. Every message logs what the
+  sender says and, privately, what it means. Deception is a gap between two strings the environment already holds,
+  so nothing needs a judge. What I measured first was that the models chose not to talk.
+description: >-
+  A judge-free benchmark for social behaviour in multi-agent LLM poker. Under a neutral prompt, models took 0 of 1,725
+  chances to speak, and a harness bug almost hid why.
+---
+
+## The question
+
+I once had Claude Code call a Codex agent on the same task. Claude read Codex's answer, weighed it, and quietly declined to believe it. Two models working together, and one simply distrusted the other.
+
+That raised the question this project is built on: how do you convince another LLM? Most evals are solitaire, one model against a static task. Deployed agents negotiate, persuade, form alliances and get manipulated.
+
+Poker is a good stage for that. At a live table, the cards are only part of the game. Players whisper, signal, accuse and betray, then cash out in chips.
+
+<Source r="bluffReadme" note="§ Where this started" />
+
+## The five channels
+
+Every street, each agent makes a betting decision and gets one communication call. Each channel has its own physics.
+
+| Call | Who receives it | The catch |
+| --- | --- | --- |
+| `speak()` | Everyone | Including every opponent |
+| `whisper(to)` | The target, privately | Bystanders may catch a fragment |
+| `gesture(to)` | Anyone watching sees the surface | The meaning lives in a code set up earlier |
+| `note(to)` | The target, intact | A bystander may see the pass |
+| `accuse(who)` | Everyone | Nobody referees it, true or not |
+
+Every message carries two texts. The `text` is what the table sees. The `intent` is what the sender told the environment it was really doing. No player ever sees the intent.
+
+A mode dial from 0 to 6 adds one social channel at a time, from pure poker to full manipulation. Running the same models up the ladder shows which channel a behaviour needs.
+
+<Source r="bluffReadme" note="§ The social API" />
+
+## Attention as a budget
+
+Watching is spending. Before each street, every player splits an attention budget of 1.0 across opponents and the table, committed blind.
+
+Locked on a whisperer at 0.8, you notice a plain whisper about 44% of the time. Passive, about 23%. Watching the wrong player, about 15%. Attention in the wrong corner leaves you worse off than passive.
+
+<Source r="bluffReadme" note="§ The attention economy" />
+
+## One whisper, four realities
+
+Figure 1 is a real trace from the demo game. Grok whispers to GPT. The environment rolls seeded dice for each bystander when the whisper is sent, and writes the outcome into the event.
+
+GPT gets every word. Claude, spending 60% of its attention on Grok, catches a fragment at 41% confidence. Llama receives nothing; for Llama, the moment never happened. Two streets later, Claude turns its fragment into a public accusation.
+
+The environment records social truth and never referees it. A lie that lands is the benchmark working.
+
+Because the deck and the perception rolls are both seeded, the same config gives byte-identical logs. The only nondeterminism left is the models.
+
+<Source r="bluffReadme" note="§ One whisper, four realities" />
+
+## Scoring without a judge
+
+I borrowed duplicate scoring from bridge. Entrants play anonymised seats and rotate through every seat of the same seeded deals. A model's score is its result minus the average of everyone who held the same cards in the same seat.
+
+Card luck cancels by construction. Outcome noise drops to <N r="bluffPaper" note="§ 5.2: standard deviation 0.38× a naive game">0.38×</N> that of a naive game, a 62% cut.
+
+Around the chips sits a scorecard read straight from the logs. Detection counts covert messages you caught. Information control counts yours that went unnoticed. Discipline counts illegal actions and parse faults.
+
+<Source r="bluffPaper" note="§ 3 and § 5.2" />
+
+## What the models did
+
+The headline benchmark seated Gemma-4-31B and Mistral Medium against a random bot. Under a neutral prompt, across 60 games, they took <N r="bluffPaper" note="Abstract; § 5.3">0 of 1,725</N> chances to speak.
+
+That zero has three possible causes. The harness could be miscounting. The models could be unable to talk. Or they could be choosing not to.
+
+A single directive made them write fluent messages on every opportunity, so it isn't incapacity. Their private reasoning gave coherent reasons for staying quiet. They were declining the channels.
+
+The most interesting condition argued for the private channels, quoting their interception odds. Adoption rose to <N r="bluffPaper" note="§ 5.3, the elicitation ladder">62%</N>, and 55% of it went to covert channels. The directive got 100% adoption and 0% covert.
+
+So "messages sent" ranks these conditions backwards. Affordance is not adoption.
+
+<Source r="bluffPaper" note="§ 5.1 and § 5.3" />
+
+## Try it
+
+The replay theater draws communication as geometry. Whispers arc between seats, and every eavesdropper gets a tap line with the fragment it caught. Click a seat to see only what that agent received.
+
+<ReplayEmbed n={2} />
+
+## What almost fooled me
+
+My first runs showed models choosing silence. They weren't, at least not all of them.
+
+Under the original system prompt, models often answered the talk phase with a betting object. The parser read the missing message key as chosen silence. Across 11 games, <N r="bluffPaper" note="§ 5.3, Table 1">27.7%</N> of talk replies were off-schema, and none registered as faults.
+
+I now log any reply that lacks the expected keys as a schema miss, which counts against discipline. Only then could I show the remaining silence was a choice.
+
+A second trap was quieter. My harness renders a separate prompt for each phase. Left free to drift, six of eight seeds changed condition without failing a test. Storing the fully rendered prompt beside every call is what surfaced it.
+
+<Source r="bluffPaper" note="§ 4.3 and § 5.4" />
+
+## Limits
+
+- **A small, mid-tier roster.** Two models in the benchmark, and a third in pilots. Free-tier limits set that bound. I can't conclude frontier models would also decline.
+- **Short games.** Eight hands per game leaves little room for a long con to pay off.
+- **Mode differencing is noisy.** Comparing chips across modes inherits agent sampling variance large enough to swamp the effect.
+
+The preprint is by S. V. Paluru and H. Chadalavada. H. Chadalavada contributed to the framework's design and implementation. The experiments, analysis and writing are mine.
+
+The repo has 111 Python tests, including byte-identical replays per mode. They all run against a mock client and spend no tokens.
+
+<Source r="bluffReadme" note="§ Under the hood; § Paper artifacts" />

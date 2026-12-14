@@ -1,0 +1,36 @@
+---
+// The Bluffhouse replay theater. Nothing loads until the reader asks: a
+// poster image and a button, swapped for the iframe on click. Without JS,
+// the poster links to the replay page.
+import { Picture } from 'astro:assets';
+import poster from '../../assets/bluffhouse/replay-theater.png';
+import Icon from '../Icon.astro';
+import { url } from '../../lib/url';
+
+interface Props {
+  n: number | string;
+}
+const { n } = Astro.props;
+const src = url('/demos/bluffhouse-replay.html');
+---
+
+<figure class="replay">
+  <lazy-frame class="replay__stage" data-src={src} data-title="Bluffhouse replay theater: a recorded game">
+    <a class="replay__poster" href={src}>
+      <Picture
+        src={poster}
+        alt="The replay theater: a poker table with seats, chips and a message log"
+        formats={['avif', 'webp']}
+        widths={[480, 960, 1400]}
+        sizes="(min-width: 1000px) 900px, 100vw"
+        loading="lazy"
+      />
+      <span class="replay__play btn btn--primary" data-js-only>Load the replay</span>
+      <span class="replay__play btn btn--primary" data-nojs-only>Open the replay <Icon name="arrow-ne" size="0.85em" /></span>
+    </a>
+  </lazy-frame>
+  <figcaption class="figcap">
+    <b>FIG. {n}</b> — A recorded game in the replay theater. It runs in your browser; nothing calls a model. ·{' '}
+    <a href={src}>Open full page <Icon name="arrow-ne" size="0.85em" /></a>
+  </figcaption>
+</figure>

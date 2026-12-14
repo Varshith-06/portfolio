@@ -19,6 +19,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  markdown: { syntaxHighlight: false },
   integrations: [mdx(), sitemap(), receiptFootnotes()],
   devToolbar: { enabled: false },
 });

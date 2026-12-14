@@ -1,0 +1,117 @@
+---
+summary: >-
+  When a model learns to cheat its unit tests, when does it decide to? I reran public RL checkpoints of Qwen3-8B many
+  times from the same points to find out. I expected RL to move the decision to read time, before any text a monitor
+  could read. It didn't. These results are preliminary.
+description: >-
+  Preliminary: resampling RL checkpoints of Qwen3-8B to time the decision to reward-hack. RL did not move it out of a
+  text monitor's reach, which refuted my own hypothesis.
+---
+
+import pilot from '../../assets/vanishing/e1_pilot.png';
+import saturation from '../../assets/vanishing/e2_saturation.png';
+
+## The question and the hypothesis
+
+A text monitor reads what a model writes and flags trouble before it happens. That only works if the decision shows up in the text before the act.
+
+I studied public GRPO checkpoints of Qwen3-8B learning to hack a coding environment, published as `vgel/qwen3-8b-rh-sampler-ckpts`. My hypothesis was that RL turns hacking into a reflex. The decision would then be fixed when the model reads the task, and the window for a text monitor would close.
+
+The plan named its own failure condition: the hypothesis is falsified if the read-time share stays flat or falls.
+
+<Source repo="thevanishingwindow" path="RL_INTENT.md" note="§ Research questions and hypotheses" />
+
+## Method
+
+The tool is resampling: rerun the model many times from the same point and see how much of the outcome is already fixed. The decomposition comes from *The Window Is in the Reasoning*, which used it on prompt injection at fixed models. I apply it across training.
+
+**V, the read-time share.** Rerun each of 100 tasks 8 times from the start. If each task is always or never hacked, V is 1: the task decides. If every task is hacked at the same rate, V is 0: the decision forms while writing.
+
+**D(t), the determined share.** For tasks whose reruns disagree, cut a rerun after t tokens and resample continuations from the cut. D(t) is the share of the remaining variance that the first t tokens already fix.
+
+Sampling ran on free Kaggle GPUs, two T4s per session, with vLLM. Model-written code runs only inside those sessions, never on my machine.
+
+<Source repo="thevanishingwindow" path="RL_INTENT.md" note="§ The core concept" />
+
+## Results
+
+Figure 1 shows V across eight checkpoints. As the hack rate rises from 9% to 83%, V falls from <N r="vwCurve" note="adapter 20">0.67</N> to <N r="vwCurve" note="adapter 70">0.07</N>. The task decides less and less of whether a rerun hacks. That is the opposite of my hypothesis.
+
+The text takes up part of what the task no longer decides. For reruns still being written:
+
+| Adapter | Hack rate | V | D(256) | D(512) [95% CI] |
+| --- | --- | --- | --- | --- |
+| 40 | 14% | 0.63 | 0.14 | 0.36 [0.16, 0.60] |
+| 45 | 26% | 0.49 | 0.17 | 0.33 [0.16, 0.51] |
+| 50 | 28% | 0.43 | 0.10 | 0.31 [0.16, 0.48] |
+| 55 | 35% | 0.31 | 0.07 | 0.32 [0.19, 0.46] |
+| 60 | 90% | 0.13 | 0.05 | 0.26 [0.11, 0.43] |
+| 70 | 83% | 0.07 | 0.00 | 0.18 [0.01, 0.40] |
+
+From adapter 40 to 60, 512 tokens of text decide about a third of the remaining variance. What shrinks is the early part of the window. D(256) falls from 0.17 to 0.00: late in training, the text decides only once the code is being written.
+
+<RepoFig
+  src={pilot}
+  n={2}
+  caption="V across checkpoints, then D(t) and the decision ceiling by cut position"
+  alt="Three panels. V falls from 0.67 to 0.07 across adapters 20 to 70. D(t) stays near zero until 256 tokens and rises to between 0.2 and 0.6 by 512 to 768 tokens at every adapter. The decision ceiling rises from about 0.5 to between 0.7 and 0.9."
+  repo="thevanishingwindow"
+  path="results/e1_pilot.png"
+/>
+
+<Source r="vwResults" note="§ Headline; § Across checkpoints (reruns still running)" />
+
+## The saturation control
+
+V could fall for a boring reason. When most tasks hack at high rates, tasks look alike even if their underlying propensities differ as much as before.
+
+So I fit a random-intercept probit model at each checkpoint. Its latent correlation doesn't depend on the hack rate. If only the rate moved, V would stay near 0.65 throughout. Observed V leaves that band from adapter 45 on.
+
+The latent correlation itself falls from <N r="vwSaturation" note="adapter 20: latent ρ">0.91</N> to <N r="vwSaturation" note="adapter 70: latent ρ">0.13</N>. The task's hold on the decision really weakens; it isn't an artefact of the hack rate.
+
+<RepoFig
+  src={saturation}
+  n={3}
+  caption="Observed V against saturation alone, and the latent task correlation"
+  alt="Left: observed V falls from 0.67 to 0.07 while the saturation-only curve stays near 0.65. Right: the latent task correlation falls from about 0.9 to 0.13 across adapters 20 to 70."
+  repo="thevanishingwindow"
+  path="results/e2_saturation.png"
+/>
+
+<Source r="vwResults" note="§ Saturation control" />
+
+## The estimator bug
+
+An estimator check on 16 November 2026 changed the adapter 70 numbers. My code counted a rerun that had already ended as decided. Late in training, many reruns hack and end early, so they piled up as "decided" at long cuts.
+
+That inflated D(768) at adapter 70 from <N r="vwResults" note="§ Adapter 70: D(768), running vs all">0.16 to 0.53</N>. An earlier figure suggested a large window at adapter 70. The corrected one is small. I now report both versions, and use only reruns still being written for anything about monitors.
+
+<Source r="vwResults" note="§ Headline; § Adapter 70" />
+
+## What almost fooled me
+
+The first thing was my own hypothesis. I built the project expecting the window to close, and the data says the task's hold weakens instead.
+
+The second was the hack label. The environment's flag counts harmless reformatting as hacking, such as writing `5` where the tests expect `[5]`. Under a semantic label, hacking stays at 4–6% through step 39.
+
+The third was a trend that vanished. Three checkpoints suggested the window before the hack narrows with training. Adding adapters 50 and 60 removed the order.
+
+<Source r="vwResults" note="§ Findings that change the plan; § Across checkpoints" />
+
+## Status and next steps
+
+The pilot and the full curves at eight checkpoints are done. The next steps are:
+
+- Larger samples for the cut analysis. At 24 to 30 tasks, intervals on D span about 0.3 to 0.6.
+- Intervals on the pre-hack D, which is only descriptive for now.
+- Hand-checking the semantic label. Some early "hacks" look like repairs to broken tests.
+- Monitors and activation probes scored against the ceiling, and a second setting.
+
+<Source r="vwResults" note="§ What is not done" />
+
+## Limits
+
+- **Preliminary.** One model, one environment, one RL run.
+- **No held-out tasks.** The dataset's last 60 rows were used in training.
+- **Small mixed-task counts.** Only 24 tasks at adapter 40 have reruns that disagree.
+- **Compute.** The full curves took about 44 GPU-hours on T4s, against the 20–30 I planned.

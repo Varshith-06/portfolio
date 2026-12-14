@@ -1,0 +1,375 @@
+---
+// Case study template (guide §6): header, one-paragraph summary, the large
+// figure, the write-up from MDX, then links and the next specimen.
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import Num from '../components/Num.astro';
+import ProjectFigure from '../components/figures/ProjectFigure.astro';
+import { caseStudies, projectHref } from '../data/projects';
+import type { Metric, Project } from '../data/types';
+import { url } from '../lib/url';
+
+interface Props {
+  project: Project;
+  summary: string;
+  description: string;
+  headings: MarkdownHeading[];
+}
+const { project: p, summary, description, headings } = Astro.props;
+
+const toc = headings.filter((h) => h.depth === 2);
+const i = caseStudies.findIndex((c) => c.id === p.id);
+const next = caseStudies[(i + 1) % caseStudies.length]!;
+const statusClass: Record<string, string> = {
+  Accepted: 'chip--ok',
+  'Under review': 'chip--signal',
+  Preliminary: 'chip--pen',
+};
+const sheet: { title: string; rows: Metric[] }[] = [
+  { title: 'Research', rows: p.metrics.research },
+  { title: 'Engineering', rows: p.metrics.engineering },
+];
+---
+
+<Base title={`${p.title} — Sai Varshith Paluru`} description={description} type="article">
+  <div class="wrap cs" data-case-study={p.id}>
+    <a class="cs__back" href={url('/#work')} data-back={p.id}>
+      <Icon name="arrow-w" size="0.9em" /> Back to work
+    </a>
+
+    <header class="cs__head raised" transition:name={`card-${p.id}`}>
+      <div class="cs__specimen label">
+        <span>{p.specimen}</span>
+        <span>{p.dates}</span>
+        {p.status && <span class:list={['chip', statusClass[p.status]]}>{p.status}</span>}
+      </div>
+      <h1 class="display cs__title">{p.title}</h1>
+      <p class="cs__kicker">{p.kicker}</p>
+      <ul class="tags" role="list">
+        {p.stack.map((s) => <li>{s}</li>)}
+      </ul>
+      <ul class="links cs__links" role="list">
+        {
+          p.links.map((l) => (
+            <li>
+              <a href={l.href}>
+                {l.label} <Icon name="arrow-ne" size="0.85em" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    {
+      p.status === 'Preliminary' && (
+        <p class="cs__prelim" role="note">
+          <span class="label">Preliminary</span> These results come from a pilot and one main run. They may change, and so
+          may my reading of them.
+        </p>
+      )
+    }
+
+    <div class="cs__grid">
+      <aside class="cs__margin" aria-label="On this page">
+        <nav class="cs__toc">
+          <p class="label">On this page</p>
+          <ol role="list">
+            <li><a href="#summary">Summary</a></li>
+            <li><a href="#figure">Figure</a></li>
+            {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            <li><a href="#links">Links</a></li>
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="cs__main">
+        <section id="summary" class="cs__summary" aria-label="Summary">
+          <p class="cs__lede">{summary}</p>
+          <div class="cs__sheet graph-paper">
+            {
+              sheet.map((col) => (
+                <div class="cs__sheet-col">
+                  <p class="label">{col.title}</p>
+                  <ul role="list">
+                    {col.rows.map((m) => (
+                      <li class="metric">
+                        <Num value={m.value} before={m.before} unit={m.unit} receipt={m.receipt} source={m.source} size="md" count />
+                        <span class="metric__label">{m.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        {
+          p.figure && (
+            <div class="cs__figure">
+              <ProjectFigure figure={p.figure} n={1} size="full" />
+            </div>
+          )
+        }
+
+        <article class="prose cs__body">
+          <slot />
+        </article>
+
+        <section id="links" class="cs__end" aria-labelledby="links-h">
+          <h2 id="links-h" class="display">Links</h2>
+          <ul class="cs__endlinks" role="list">
+            {
+              p.links.map((l) => (
+                <li>
+                  <a href={l.href}>
+                    {l.label} <Icon name="arrow-ne" size="0.85em" />
+                  </a>
+                  <span class="cs__url">{new URL(l.href, Astro.site).href.replace(/^https?:\/\//, '')}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="cs__next" href={projectHref(next.id)}>
+            <span class="label">Next · {next.specimen}</span>
+            <span class="display cs__next-title">
+              {next.title} <Icon name="arrow-e" size="0.7em" />
+            </span>
+          </a>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cs {
+    padding-block: 1.5rem 4rem;
+  }
+
+  .cs__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 32px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .cs__back:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .cs__head {
+    margin-top: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .cs__specimen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+  }
+
+  .cs__specimen span:first-child {
+    color: var(--ink);
+  }
+
+  .cs__title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.02;
+    margin: 0.85rem 0 0.6rem;
+    max-width: 18ch;
+  }
+
+  .cs__kicker {
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+    color: var(--ink-2);
+    max-width: 52ch;
+    margin-bottom: 1.1rem;
+  }
+
+  .cs__links {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cs__prelim {
+    margin-top: 1.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--pen);
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .cs__prelim .label {
+    color: var(--pen);
+    margin-right: 0.5rem;
+  }
+
+  .cs__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .cs__margin {
+    display: none;
+  }
+
+  @media (min-width: 1000px) {
+    .cs__grid {
+      grid-template-columns: var(--margin-col) minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .cs__margin {
+      display: block;
+    }
+
+    .cs__toc {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  .cs__toc ol {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--rule);
+  }
+
+  .cs__toc li + li {
+    margin-top: 0.15rem;
+  }
+
+  .cs__toc a {
+    display: block;
+    padding: 0.25rem 0 0.25rem 0.85rem;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .cs__toc a:hover {
+    color: var(--ink);
+  }
+
+  .cs__main {
+    min-width: 0;
+  }
+
+  .cs__lede {
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    line-height: 1.5;
+    max-width: 60ch;
+  }
+
+  .cs__sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 2rem;
+    margin-top: 1.75rem;
+    padding: 1.1rem 1.25rem 0.6rem;
+    border: 1px solid var(--rule);
+  }
+
+  @media (min-width: 720px) {
+    .cs__sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cs__sheet ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs__figure {
+    margin-top: 2.5rem;
+    max-width: 860px;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .cs__body {
+    margin-top: 1rem;
+    max-width: 68ch;
+  }
+
+  .cs__end {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+    max-width: 860px;
+  }
+
+  .cs__end h2 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  .cs__endlinks {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs__endlinks li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cs__endlinks li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cs__endlinks a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-width: 6rem;
+    font-weight: 500;
+  }
+
+  .cs__url {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .cs__next {
+    display: block;
+    margin-top: 2.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .cs__next:hover {
+    border-color: var(--ink-2);
+  }
+
+  .cs__next-title {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.1;
+  }
+</style>

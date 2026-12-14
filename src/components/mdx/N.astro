@@ -1,0 +1,11 @@
+---
+// An inline receipt for a number in case study prose. Either a shared
+// receipt by key, <N r="vinuWer">32.4%</N>, or a file,
+// <N repo="Vinu" path="results/bench.csv" note="row: ct2-int8-cpu">3.9×</N>.
+import Receipt from '../Receipt.astro';
+import { resolveReceipt, type ReceiptRef } from '../../data/receipts';
+
+type Props = ReceiptRef;
+---
+
+<Receipt receipt={resolveReceipt(Astro.props)} class="rnum--prose"><slot /></Receipt>

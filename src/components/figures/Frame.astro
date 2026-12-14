@@ -17,7 +17,7 @@ interface Props {
 const { n, caption, size, receipt, href, id } = Astro.props;
 ---
 
-<figure class:list={['fig', `fig--${size}`]} id={id} data-fig>
+<figure class:list={['fig', `fig--${size}`]} id={id ?? (size === 'full' ? 'figure' : undefined)} data-fig>
   <div class="fig__plot graph-paper">
     <slot />
   </div>
