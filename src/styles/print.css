@@ -1,1 +1,632 @@
-/* Print stylesheet: filled in at the print step. */
+/* Print: a datasheet for recruiters. One column, light paper, no chrome,
+   no toggles or iframes. Receipts become numbered footnotes (filled in at
+   build time by scripts/receipt-footnotes.mjs) and external link URLs are
+   printed after the link text. */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 13mm 12mm;
+  }
+
+  :root,
+  :root[data-theme] {
+    --paper: #fff;
+    --paper-2: #fff;
+    --ink: #111;
+    --ink-2: #4a4a4a;
+    --rule: #c9c5bb;
+    --signal: #111;
+    --pen: #a3320b;
+    --ok: #1d6b3a;
+    --figure-bg: #fff;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: 8.6pt;
+  }
+
+  body {
+    background: #fff;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  p,
+  li,
+  td {
+    line-height: 1.3 !important;
+  }
+
+  /* Chrome, controls and anything interactive. */
+  .hdr,
+  .skip-link,
+  #top-sentinel,
+  lens-switch,
+  theme-toggle,
+  .hero__actions svg,
+  .hero__cap,
+  .fig,
+  .fig__controls,
+  .mw__chips,
+  .bib__btn,
+  .bib__status,
+  .bib__details,
+  .card__links,
+  .card__tags,
+  .foot__photo,
+  .foot__big,
+  .foot .label,
+  .replay,
+  iframe,
+  .receipt,
+  .rnum__src,
+  .cs__back,
+  .cs__toc,
+  .cs__margin,
+  .cs__next,
+  [data-js-only],
+  .print-hide,
+  /* Repeats of other sections: the process table restates papers and
+     projects, and the toolbox table cross-references them. */
+  #now,
+  .hero__readouts {
+    display: none !important;
+  }
+
+  /* Honors beside the toolbox; the toolbox prints as a running list of
+     tools (the "where I used them" column repeats the projects above). */
+  .hon {
+    display: grid !important;
+    grid-template-columns: 1fr 1.4fr !important;
+    gap: 6mm !important;
+  }
+
+  .tools,
+  .tools tbody,
+  .tools tr {
+    display: inline !important;
+  }
+
+  .tools thead,
+  .tools td:not(.tools__tools) {
+    display: none !important;
+  }
+
+  .tools td.tools__tools {
+    display: inline !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 7.8pt;
+  }
+
+  .tools tr:not(:last-child) td.tools__tools::after {
+    content: ' · ';
+    color: var(--ink-2);
+  }
+
+  .print-only {
+    display: initial;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .graph-paper {
+    background: none !important;
+  }
+
+  .wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  /* Hero: name, line, meta and contact in one block; readouts as a strip. */
+  .hero {
+    display: block !important;
+    padding: 0 0 2mm !important;
+    min-height: 0 !important;
+  }
+
+  .hero__name {
+    font-size: 26pt !important;
+    line-height: 1 !important;
+  }
+
+  .hero__line {
+    font-size: 10.5pt !important;
+    margin: 1.5mm 0 1mm !important;
+    max-width: none !important;
+  }
+
+  .hero__meta,
+  .hero__status {
+    font-size: 8pt !important;
+    margin: 0.5mm 0 !important;
+  }
+
+  .hero__led {
+    display: none !important;
+  }
+
+  /* Contact: one line, each with its value. */
+  .hero__actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0 4mm !important;
+    margin: 0.5mm 0 !important;
+    font-size: 8pt;
+  }
+
+  .hero__actions .btn {
+    display: inline !important;
+    padding: 0 !important;
+    border: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+    color: var(--ink) !important;
+    font-family: var(--font-body) !important;
+    font-size: 8pt !important;
+    font-weight: 600;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+
+  .hero__actions a[data-print]::after {
+    content: ' ' attr(data-print) !important;
+  }
+
+  .hero__readouts {
+    margin-top: 2mm !important;
+    padding: 1.5mm 0 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--rule) !important;
+  }
+
+  .hero__readouts > .label {
+    display: none;
+  }
+
+  .hero__list {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+  }
+
+  .readout {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .readout .num--lg {
+    font-size: 12pt !important;
+  }
+
+  /* Sections: one column, the margin label inline above the title. */
+  .sec {
+    display: block !important;
+    padding: 3mm 0 0 !important;
+    margin: 0 !important;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sec__margin {
+    position: static !important;
+    display: flex;
+    gap: 3mm;
+    align-items: baseline;
+  }
+
+  .sec__note {
+    display: none;
+  }
+
+  .sec__title {
+    font-size: 14pt !important;
+    margin: 0.5mm 0 1.5mm !important;
+  }
+
+  /* Keep a section's label, title and first lines together without
+     pushing whole sections to the next page. */
+  .sec__margin,
+  .sec__title,
+  .sec__intro {
+    break-after: avoid-page;
+    break-inside: avoid;
+  }
+
+  .sec__body {
+    orphans: 3;
+  }
+
+  .sec__intro {
+    font-size: 8.4pt;
+    margin-bottom: 1.5mm;
+  }
+
+  /* Cards: two per row, compact, figures dropped. */
+  .cards {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 2.5mm !important;
+    margin-top: 1mm !important;
+  }
+
+  .card {
+    padding: 2mm 2.5mm !important;
+    gap: 1mm !important;
+    border: 1px solid var(--rule) !important;
+    transform: none !important;
+    break-inside: avoid;
+  }
+
+  .card__title {
+    font-size: 11pt !important;
+  }
+
+  .card__lead {
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .card__metrics {
+    display: block !important;
+  }
+
+  .metric {
+    display: flex !important;
+    gap: 2mm;
+    align-items: baseline;
+    padding: 0.6mm 0 !important;
+  }
+
+  .metric .num {
+    font-size: 8.6pt !important;
+    flex: none;
+  }
+
+  .metric__label {
+    font-size: 7.6pt !important;
+  }
+
+  .card__note {
+    font-size: 7.4pt !important;
+    padding-left: 1.5mm !important;
+    margin-top: 0.5mm !important;
+  }
+
+  .card__specimen,
+  .card__head {
+    margin: 0 !important;
+  }
+
+  /* Corrections: the strike prints as a plain line-through. */
+  .corr {
+    padding-block: 1.2mm !important;
+    grid-template-columns: 6mm 1fr !important;
+    gap: 1.5mm !important;
+    break-inside: avoid;
+  }
+
+  .corr__vals {
+    font-size: 8.6pt !important;
+  }
+
+  /* Corrections and more work: two columns to save paper. */
+  .corrs,
+  .mw__list {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6mm;
+  }
+
+  .corr__vals {
+    display: block;
+  }
+
+  .struck {
+    background: none !important;
+    text-decoration: line-through 1.5px var(--pen) !important;
+  }
+
+  .corr__why,
+  .corr__meta {
+    font-size: 7.8pt !important;
+    margin-top: 0.4mm !important;
+  }
+
+  /* Papers, ledger, more work, process table, honors. */
+  .paper,
+  .ledger__row,
+  .mw__row,
+  .hon__list li {
+    padding-block: 1.2mm !important;
+    break-inside: avoid;
+  }
+
+  .paper__title {
+    font-size: 10pt !important;
+    margin: 0.5mm 0 !important;
+    max-width: none !important;
+  }
+
+  .paper__authors {
+    margin-bottom: 0.5mm !important;
+  }
+
+  .ledger__row {
+    grid-template-columns: 28mm 1fr !important;
+    gap: 3mm !important;
+  }
+
+  .ledger__role {
+    font-size: 9pt !important;
+  }
+
+  .ledger__bullets {
+    margin-top: 0.5mm !important;
+  }
+
+  .ledger__bullets li + li {
+    margin-top: 0 !important;
+  }
+
+  .mw__row {
+    display: grid !important;
+    grid-template-columns: 22mm 1fr !important;
+    grid-template-areas: 'name what' 'name result' !important;
+    column-gap: 3mm !important;
+    row-gap: 0 !important;
+    padding-block: 0.8mm !important;
+  }
+
+  .mw__title::after,
+  .mw__name a::after {
+    content: none !important;
+  }
+
+  .mw__area {
+    display: none !important;
+  }
+
+  .mw__row[hidden] {
+    display: grid !important;
+  }
+
+  .mw__name {
+    grid-area: name;
+  }
+
+  .mw__what {
+    grid-area: what;
+    font-size: 8pt !important;
+  }
+
+  .mw__result {
+    grid-area: result;
+    font-size: 7.6pt !important;
+  }
+
+  .mw__stack,
+  .mw__links {
+    display: none !important;
+  }
+
+  .ps {
+    margin-top: 1mm !important;
+  }
+
+  .ps__head {
+    padding: 1mm 2mm !important;
+  }
+
+  .ps__table {
+    min-width: 0 !important;
+    font-size: 7.6pt !important;
+  }
+
+  .ps__table th,
+  .ps__table td {
+    padding: 0.6mm 2mm !important;
+  }
+
+  .ps__notes {
+    font-size: 7.8pt !important;
+  }
+
+
+  .tools td {
+    padding: 0.6mm 2mm 0.6mm 0 !important;
+  }
+
+  .tools td a::after {
+    content: none !important;
+  }
+
+  .tags {
+    font-size: 7.4pt;
+  }
+
+  /* Links: external URLs after the text; receipts are footnotes instead. */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a[href^='http']::after,
+  a[href^='mailto:']::after {
+    content: ' <' attr(href) '>';
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 400;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  a[href^='mailto:']::after {
+    content: '';
+  }
+
+  a[data-print]::after {
+    content: ' <' attr(data-print) '>';
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 400;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .rnum__link::after,
+  .receipt__open::after {
+    content: none !important;
+  }
+
+  .rnum__btn,
+  .rnum__link {
+    text-decoration: none !important;
+  }
+
+  .fn-ref {
+    display: inline !important;
+    margin-left: 0.15em;
+    font-family: var(--font-mono);
+    font-size: 0.62em;
+    font-weight: 500;
+    color: var(--ink-2);
+    vertical-align: super;
+    line-height: 0;
+  }
+
+  .print-footnotes {
+    display: block !important;
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--ink);
+    break-before: auto;
+  }
+
+  .print-footnotes .label {
+    margin-bottom: 1mm;
+  }
+
+  .fn-list {
+    columns: 3;
+    column-gap: 5mm;
+    margin: 0;
+    padding-left: 5mm;
+    font-size: 6.2pt;
+    line-height: 1.3;
+  }
+
+  .fn-list li {
+    break-inside: avoid;
+    margin-bottom: 0.4mm;
+  }
+
+  .fn-url {
+    font-family: var(--font-mono);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .fn-note {
+    color: var(--ink-2);
+  }
+
+  /* Footer: contact line and colophon only. */
+  .foot {
+    margin-top: 2mm !important;
+    border-top: 1px solid var(--rule);
+  }
+
+  .foot__inner {
+    padding: 2mm 0 0 !important;
+    display: block !important;
+  }
+
+  .foot__email {
+    font-size: 9pt !important;
+    margin: 0 !important;
+  }
+
+  .foot__email a::after {
+    content: none !important;
+  }
+
+  .foot__links {
+    display: none !important;
+  }
+
+  .foot__colophon {
+    padding: 1.5mm 0 0 !important;
+    border: 0 !important;
+    font-size: 7pt !important;
+  }
+
+  .foot__colophon svg {
+    display: none;
+  }
+
+  /* Case studies print as an article: header, summary, datasheet, write-up. */
+  .cs__head {
+    padding: 0 0 2mm !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--rule) !important;
+  }
+
+  .cs__title {
+    font-size: 22pt !important;
+  }
+
+  .cs__grid {
+    display: block !important;
+    margin-top: 3mm !important;
+  }
+
+  .cs__body {
+    max-width: none !important;
+  }
+
+  .cs__body h2 {
+    font-size: 13pt !important;
+    padding-top: 2mm !important;
+    break-after: avoid;
+  }
+
+  .cs__body p,
+  .cs__body li {
+    font-size: 8.8pt !important;
+  }
+
+  .repo-fig {
+    break-inside: avoid;
+    margin: 3mm 0 !important;
+  }
+
+  .repo-fig__frame {
+    border: 0 !important;
+    padding: 0 !important;
+  }
+
+  .repo-fig img {
+    max-height: 80mm;
+    width: auto !important;
+    max-width: 100%;
+  }
+
+  pre,
+  table {
+    break-inside: avoid;
+  }
+}

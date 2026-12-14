@@ -17,3 +17,10 @@ export function stripBase(pathname: string): string {
   if (BASE !== '/' && `${pathname}/` === BASE) return '/';
   return pathname;
 }
+
+/** For print: the absolute address of an internal link, without the scheme.
+ *  External links print their href directly, so they return undefined. */
+export function printUrl(href: string): string | undefined {
+  if (!href.startsWith('/')) return undefined;
+  return new URL(href, import.meta.env.SITE).href.replace(/^https?:\/\//, '');
+}

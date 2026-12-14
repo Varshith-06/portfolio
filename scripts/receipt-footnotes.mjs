@@ -31,7 +31,14 @@ export function numberReceipts(html) {
   });
   if (!LIST.test(out)) return out;
   const items = [...seen.values()]
-    .map(({ href, label }) => `<li><span>${label}</span> <span class="fn-url">${href}</span></li>`)
+    .map(({ href, label }) => {
+      const note = label.split(' · ').slice(2).join(' · ');
+      // Every receipt is a file on github.com/Varshith-06 (main branch), so
+      // print only repo/path; the list heading names the rest.
+      const own = href.match(/^https:\/\/github\.com\/Varshith-06\/([^/]+)\/blob\/main\/(.+)$/);
+      const shown = own ? `${own[1]}/${decodeURIComponent(own[2])}` : href.replace(/^https?:\/\//, '');
+      return `<li><span class="fn-url">${shown}</span>${note ? ` <span class="fn-note">${note}</span>` : ''}</li>`;
+    })
     .join('');
   const list = seen.size ? `<ol class="fn-list">${items}</ol>` : '';
   return out.replace(LIST, list);

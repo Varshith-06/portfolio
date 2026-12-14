@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import type { Paper } from '../data/types';
+import { printUrl } from '../lib/url';
 
 interface Props {
   p: Paper;
@@ -30,7 +31,7 @@ const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Prep
     {
       p.links.map((l) => (
         <li>
-          <a href={l.href}>
+          <a href={l.href} data-print={printUrl(l.href)}>
             {l.label} <Icon name="arrow-ne" size="0.85em" />
           </a>
         </li>

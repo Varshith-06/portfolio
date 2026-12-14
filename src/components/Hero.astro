@@ -27,9 +27,9 @@ const { lens } = Astro.props;
     </p>
     <ul class="hero__actions" role="list">
       <li>
-        <a class="btn btn--primary" href={`mailto:${site.email}`}><Icon name="mail" /> Email</a>
+        <a class="btn btn--primary" href={`mailto:${site.email}`} data-print={site.email}><Icon name="mail" /> Email</a>
       </li>
-      <li><a class="btn" href={url(site.cv)}>CV (PDF)</a></li>
+      <li><a class="btn" href={url(site.cv)} data-print={new URL(url(site.cv), Astro.site).href.replace(/^https:\/\//, '')}>CV (PDF)</a></li>
       <li>
         <a class="btn" href={site.github}><Icon name="github" /> GitHub</a>
       </li>
