@@ -8,7 +8,7 @@
   --rule:    #D9D3C5;  /* hairlines, grid */
   --signal:  #1D4ED8;  /* data marks, links, focus ring */
   --pen:     #C2410C;  /* corrections, struck numbers, "the catch" */
-  --ok:      #15803D;  /* after-values, passes */
+  --ok:      #147A3A;  /* after-values, passes (4.76:1 on paper) */
 
   /* Figures: repo charts are matplotlib PNGs on white. */
   --figure-bg: #FFFFFF;

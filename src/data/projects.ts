@@ -76,7 +76,7 @@ export const projects: Record<ProjectId, Project> = {
       summary:
         "I crash-tested agents on six frameworks, found that most crashes silently re-send the model call, and built a runtime that doesn't.",
       built:
-        'A runtime that runs each agent as an OS process, journals every tool and model call, and resumes from the last completed call after kill -9.',
+        'A runtime that runs each agent as an OS process and journals every tool and model call. After kill -9, it resumes from the last completed call.',
     },
     metrics: {
       research: [
@@ -148,7 +148,7 @@ export const projects: Record<ProjectId, Project> = {
       summary:
         'LoRA fine-tuning took whisper-small from unusable to 32.4% WER on Telugu, and the INT8 build runs on a laptop CPU.',
       built:
-        'A training, scoring and deployment pipeline: LoRA on 5% of the weights, a Telugu-safe scorer with bootstrap CIs, and CTranslate2 builds benchmarked on GPU and CPU.',
+        'A pipeline for training, scoring and deployment. LoRA trains 5% of the weights, a Telugu-safe scorer adds bootstrap CIs, and CTranslate2 builds are benchmarked on GPU and CPU.',
     },
     metrics: {
       research: [
@@ -352,7 +352,7 @@ export const projects: Record<ProjectId, Project> = {
       summary:
         'A hybrid GRU–Ridge model forecasts soil strength 1–7 days ahead on the Pachmarhi plateau and feeds a route planner that avoids impassable ground.',
       built:
-        'Forecasting models from baselines to a Temporal Fusion Transformer, a mobility model for three vehicle classes, a forecast-aware route planner with convoy soil wear, and an edge runtime.',
+        'Forecasting models from baselines to a Temporal Fusion Transformer, plus a mobility model for three vehicle classes. Also a forecast-aware route planner with convoy soil wear, and an edge runtime.',
     },
     metrics: {
       research: [
