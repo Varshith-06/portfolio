@@ -1,0 +1,18 @@
+# build output
+dist/
+.astro/
+node_modules/
+.vercel/
+
+# local source files kept out of the public repo
+# (the original resume has a phone number; public/cv.pdf is the web version)
+Sai_Varshith_Paluru_Resume.pdf
+Portfolio build guide Sai Varshith Paluru.md
+WhatsApp Image *.jpeg
+
+# misc
+.DS_Store
+*.log
+.env
+.env.*
+lighthouse/

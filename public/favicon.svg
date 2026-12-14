@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .s { fill: #F3F0E8; stroke: #15171B; }
+    .t { fill: #15171B; }
+    @media (prefers-color-scheme: dark) {
+      .s { fill: #0E1013; stroke: #ECE8DF; }
+      .t { fill: #ECE8DF; }
+    }
+  </style>
+  <rect class="s" x="3" y="3" width="58" height="58" rx="3" stroke-width="4"/>
+  <text class="t" x="32" y="42" text-anchor="middle" font-family="'Instrument Serif', Georgia, 'Times New Roman', serif" font-style="italic" font-size="30">svp</text>
+</svg>

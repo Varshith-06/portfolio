@@ -1,0 +1,57 @@
+// Build step: number every receipt on each page and list them as footnotes.
+//
+// <Num> and <ReceiptLink> emit <sup class="fn-ref" data-fn="KEY" data-fn-label="...">
+// placeholders. After the build, this walks every HTML file in DOM order,
+// numbers each distinct receipt (the same receipt twice shares a number),
+// and fills <ol data-fn-list> at the end of the page. The list is shown only
+// in print, where receipts become numbered footnotes.
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+async function* htmlFiles(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) yield* htmlFiles(p);
+    else if (entry.name.endsWith('.html')) yield p;
+  }
+}
+
+const REF = /<sup class="fn-ref" data-fn="([^"]*)" data-fn-label="([^"]*)"><\/sup>/g;
+const LIST = /<ol class="fn-list" data-fn-list><\/ol>/;
+
+export function numberReceipts(html) {
+  const seen = new Map();
+  const out = html.replace(REF, (_m, key, label) => {
+    if (!seen.has(key)) seen.set(key, { n: seen.size + 1, label });
+    const { n } = seen.get(key);
+    return `<sup class="fn-ref" aria-hidden="true">${n}</sup>`;
+  });
+  if (!LIST.test(out)) return out;
+  const items = [...seen.entries()]
+    .map(([key, { label }]) => `<li><span>${label}</span> <span class="fn-url">${key}</span></li>`)
+    .join('');
+  const list = seen.size ? `<ol class="fn-list">${items}</ol>` : '';
+  return out.replace(LIST, list);
+}
+
+export default function receiptFootnotes() {
+  return {
+    name: 'receipt-footnotes',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const root = fileURLToPath(dir);
+        let pages = 0;
+        for await (const file of htmlFiles(root)) {
+          const html = await readFile(file, 'utf8');
+          const next = numberReceipts(html);
+          if (next !== html) {
+            await writeFile(file, next);
+            pages++;
+          }
+        }
+        logger.info(`numbered receipts on ${pages} pages`);
+      },
+    },
+  };
+}
