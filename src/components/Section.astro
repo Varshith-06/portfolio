@@ -1,0 +1,24 @@
+---
+// A notebook section: the margin column holds the label (§1 · WORK) and
+// short marginal notes; the body holds the content.
+interface Props {
+  id: string;
+  n: number;
+  label: string;
+  title: string;
+  note?: string;
+}
+const { id, n, label, title, note } = Astro.props;
+---
+
+<section class="sec" id={id} aria-labelledby={`${id}-title`} transition:name={`sec-${id}`}>
+  <div class="sec__margin">
+    <p class="label">§{n} · {label}</p>
+    {note && <p class="sec__note">{note}</p>}
+    <slot name="margin" />
+  </div>
+  <div class="sec__body">
+    <h2 class="display sec__title" id={`${id}-title`}>{title}</h2>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,93 @@
+---
+import Num from './Num.astro';
+import Icon from './Icon.astro';
+import Receipt from './Receipt.astro';
+import ProjectFigure from './figures/ProjectFigure.astro';
+import { cardMetrics, leadLine, type Lens } from '../data/lenses';
+import { projectHref } from '../data/projects';
+import type { Project } from '../data/types';
+
+interface Props {
+  p: Project;
+  lens: Lens;
+  fig: number;
+}
+const { p, lens, fig } = Astro.props;
+const metrics = cardMetrics(p, lens);
+const href = p.caseStudy ? projectHref(p.id) : undefined;
+const noteLabel = { catch: 'The catch', surprise: 'The surprise', method: 'Method note' } as const;
+const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Preprint: '', Preliminary: 'chip--pen' } as const;
+---
+
+<article class="card raised" id={p.id} aria-labelledby={`${p.id}-title`} transition:name={`card-${p.id}`}>
+  <header class="card__head">
+    <p class="label card__specimen">
+      <span>{p.specimen ?? 'Card only'}</span>
+      <span class="card__dates">{p.dates}</span>
+    </p>
+    {p.status && <span class:list={['chip', statusClass[p.status]]}>{p.status}</span>}
+  </header>
+
+  <h3 class="display card__title" id={`${p.id}-title`}>
+    {href ? <a href={href}>{p.title}</a> : p.title}
+  </h3>
+  <p class="card__lead">{leadLine(p, lens)}</p>
+
+  {p.figure && href && (
+    <div class="card__fig">
+      <ProjectFigure figure={p.figure} n={fig} size="card" href={`${href}#figure`} />
+    </div>
+  )}
+
+  <ul class="card__metrics" role="list">
+    {
+      metrics.map((m) => (
+        <li class="metric">
+          <Num value={m.value} before={m.before} unit={m.unit} receipt={m.receipt} source={m.source} size="md" count />
+          <span class="metric__label">{m.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    p.note && (
+      <p class:list={['card__note', `card__note--${p.note.kind}`]}>
+        <span class="card__note-label">{noteLabel[p.note.kind]}</span> {p.note.text}
+        {p.note.receipt && (
+          <>
+            {' '}
+            <Receipt receipt={p.note.receipt} bare class="rnum--tag">
+              src
+            </Receipt>
+          </>
+        )}
+      </p>
+    )
+  }
+
+  <ul class="tags card__tags" role="list" aria-label="Stack">
+    {p.stack.map((s) => <li>{s}</li>)}
+  </ul>
+
+  {
+    (href || p.links.length > 0) && (
+      <ul class="links card__links" role="list">
+        {href && (
+          <li>
+            <a href={href}>
+              Case study <Icon name="arrow-e" size="0.9em" />
+            </a>
+          </li>
+        )}
+        {p.links.map((l) => (
+          <li>
+            <a href={l.href}>
+              {l.label} <Icon name="arrow-ne" size="0.85em" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>

@@ -1,0 +1,70 @@
+---
+// An index of smaller projects. Filter chips need JavaScript; without it
+// every row shows.
+import Icon from './Icon.astro';
+import Receipt from './Receipt.astro';
+import { chips, moreWork, vanishingWindowRow } from '../data/more-work';
+import type { Lens } from '../data/lenses';
+import type { MoreWorkRow } from '../data/types';
+
+interface Props {
+  lens: Lens;
+}
+const { lens } = Astro.props;
+const rows: MoreWorkRow[] = [
+  ...(lens.moreWorkFirst.includes('vanishing-window') ? [vanishingWindowRow] : []),
+  ...moreWork,
+];
+const present = new Set(rows.map((r) => r.chip));
+const shown = chips.filter((c) => c === 'All' || present.has(c));
+const counts = Object.fromEntries(shown.map((c) => [c, c === 'All' ? rows.length : rows.filter((r) => r.chip === c).length]));
+---
+
+<chip-filter class="mw" data-filter="All">
+  <div class="mw__chips" role="group" aria-label="Filter by area" data-js-only>
+    {
+      shown.map((c, i) => (
+        <button type="button" class="mw__chip" data-chip={c} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {c} <span class="mw__count">{counts[c]}</span>
+        </button>
+      ))
+    }
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-filter-status></p>
+  <ul class="mw__list" role="list">
+    {
+      rows.map((r) => (
+        <li class="mw__row" data-chip={r.chip} transition:name={`mw-${r.id}`}>
+          <div class="mw__name">
+            <a class="mw__title" href={r.links[0]!.href}>
+              {r.name}
+            </a>
+            <span class="mw__area">{r.chip}</span>
+          </div>
+          <p class="mw__what">{r.what}</p>
+          <p class="mw__result">
+            {r.result}
+            {r.receipt && (
+              <>
+                {' '}
+                <Receipt receipt={r.receipt} bare class="rnum--tag">
+                  src
+                </Receipt>
+              </>
+            )}
+          </p>
+          <p class="mw__stack">{r.stack}</p>
+          <ul class="links mw__links" role="list">
+            {r.links.map((l) => (
+              <li>
+                <a href={l.href}>
+                  {l.label} <Icon name={l.external ? 'arrow-ne' : 'arrow-e'} size="0.85em" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</chip-filter>

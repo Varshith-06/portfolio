@@ -17,19 +17,21 @@ async function* htmlFiles(dir) {
   }
 }
 
-const REF = /<sup class="fn-ref" data-fn="([^"]*)" data-fn-label="([^"]*)"><\/sup>/g;
-const LIST = /<ol class="fn-list" data-fn-list><\/ol>/;
+// Attribute values arrive HTML-escaped and are written back as they are.
+const REF = /<sup class="fn-ref" data-fn="([^"]*)" data-fn-label="([^"]*)"[^>]*><\/sup>/g;
+const LIST = /<ol class="fn-list" data-fn-list[^>]*><\/ol>/;
 
 export function numberReceipts(html) {
   const seen = new Map();
-  const out = html.replace(REF, (_m, key, label) => {
-    if (!seen.has(key)) seen.set(key, { n: seen.size + 1, label });
+  const out = html.replace(REF, (_m, href, label) => {
+    const key = `${href}|${label}`;
+    if (!seen.has(key)) seen.set(key, { n: seen.size + 1, href, label });
     const { n } = seen.get(key);
     return `<sup class="fn-ref" aria-hidden="true">${n}</sup>`;
   });
   if (!LIST.test(out)) return out;
-  const items = [...seen.entries()]
-    .map(([key, { label }]) => `<li><span>${label}</span> <span class="fn-url">${key}</span></li>`)
+  const items = [...seen.values()]
+    .map(({ href, label }) => `<li><span>${label}</span> <span class="fn-url">${href}</span></li>`)
     .join('');
   const list = seen.size ? `<ol class="fn-list">${items}</ol>` : '';
   return out.replace(LIST, list);

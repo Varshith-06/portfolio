@@ -1,0 +1,40 @@
+---
+import Num from './Num.astro';
+import type { Readout } from '../data/lenses';
+
+interface Props {
+  r: Readout;
+}
+const { r } = Astro.props;
+---
+
+<div class="readout" transition:name={`readout-${r.id}`}>
+  <dt class="readout__label">{r.label}</dt>
+  <dd class="readout__value">
+    <Num value={r.value} before={r.before} unit={r.unit} receipt={r.receipt} size="lg" count />
+  </dd>
+</div>
+
+<style>
+  .readout {
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .readout:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+
+  .readout__label {
+    font-family: var(--font-mono);
+    font-size: var(--size-label);
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    margin-bottom: 0.3rem;
+  }
+
+  .readout__value {
+    margin: 0;
+  }
+</style>

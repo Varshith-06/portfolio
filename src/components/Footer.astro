@@ -1,1 +1,89 @@
-<footer class="wrap"></footer>
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import Monogram from './Monogram.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import photo from '../assets/me/photo.jpg';
+
+const built = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<footer class="foot" id="contact">
+  <div class="wrap foot__inner">
+    <div class="foot__main">
+      <p class="label">Contact</p>
+      <p class="display foot__big">Write to me</p>
+      <p class="foot__email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <ul class="links foot__links" role="list">
+        <li><a href={site.github}><Icon name="github" /> GitHub</a></li>
+        <li><a href={site.linkedin}><Icon name="linkedin" /> LinkedIn</a></li>
+        <li><a href={url(site.cv)}>CV <Icon name="arrow-ne" size="0.85em" /></a></li>
+      </ul>
+    </div>
+    <figure class="foot__photo">
+      <Picture src={photo} alt="Sai Varshith Paluru" width={168} height={168} widths={[168, 336]} sizes="168px" formats={['avif', 'webp']} loading="lazy" />
+    </figure>
+  </div>
+  <div class="wrap">
+    <div class="foot__colophon">
+      <Monogram size={26} />
+      <p>
+        Built with Astro. Set in Instrument Serif, IBM Plex Sans and IBM Plex Mono. Every number on this page links to its
+        source. Last built {built}.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--rule);
+    margin-top: 2rem;
+  }
+
+  .foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-block: clamp(3rem, 7vw, 5rem) 2.5rem;
+  }
+
+  .foot__big {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .foot__email {
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .foot__photo :global(img) {
+    width: 168px;
+    height: 168px;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    padding: 6px;
+    background: var(--paper-2);
+  }
+
+  .foot__colophon {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .foot__colophon p {
+    max-width: 90ch;
+  }
+</style>

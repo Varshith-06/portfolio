@@ -1,0 +1,28 @@
+---
+import { ledger } from '../data/experience';
+---
+
+<ol class="ledger" role="list">
+  {
+    ledger.map((e) => (
+      <li class:list={['ledger__row', `ledger__row--${e.kind}`]}>
+        <p class="ledger__dates">
+          {e.dates}
+          {e.kind === 'education' && <span class="ledger__kind">Education</span>}
+        </p>
+        <div class="ledger__body">
+          <h3 class="ledger__role">
+            {e.role}
+            <span class="ledger__org">{e.org}</span>
+          </h3>
+          {e.advisor && <p class="ledger__advisor">Advised by {e.advisor}</p>}
+          <ul class="ledger__bullets">
+            {e.bullets.map((b) => (
+              <li title={b.source === 'from resume' ? 'From the resume: no public source' : undefined}>{b.text}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,24 @@
+---
+import type { FigureId } from '../../data/types';
+import VinuWer from './VinuWer.astro';
+import WaybillCrashGrid from './WaybillCrashGrid.astro';
+import WhisperPerspectives from './WhisperPerspectives.astro';
+import GemmLadder from './GemmLadder.astro';
+import VanishingCurve from './VanishingCurve.astro';
+import TerracastBands from './TerracastBands.astro';
+
+interface Props {
+  figure: FigureId;
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { figure, ...rest } = Astro.props;
+---
+
+{figure === 'vinu' && <VinuWer {...rest} />}
+{figure === 'waybill' && <WaybillCrashGrid {...rest} />}
+{figure === 'bluffhouse' && <WhisperPerspectives {...rest} />}
+{figure === 'gpu' && <GemmLadder {...rest} />}
+{figure === 'vanishing' && <VanishingCurve {...rest} />}
+{figure === 'terracast' && <TerracastBands {...rest} />}

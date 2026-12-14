@@ -1,0 +1,72 @@
+---
+// 380 crashes as a 20 x 19 grid. Before: 287 repeated the in-flight model
+// call. With Waybill: none did.
+import Frame from './Frame.astro';
+import { R } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `waybill-${size}`;
+
+const COLS = 20;
+const ROWS = 19;
+const HITS = 287; // of 380, paper abstract and section V
+const cell = 12;
+const gap = 3;
+const pad = 2;
+const W = pad * 2 + COLS * cell + (COLS - 1) * gap;
+const H = pad * 2 + ROWS * cell + (ROWS - 1) * gap;
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({
+  i,
+  x: pad + (i % COLS) * (cell + gap),
+  y: pad + Math.floor(i / COLS) * (cell + gap),
+  hit: i < HITS,
+}));
+---
+
+<fig-toggle
+  class="waybill"
+  data-state="before"
+  data-label-before="Before: 287 of 380 crashes repeated the model call."
+  data-label-after="With Waybill: 0 of 380 crashes repeated the model call."
+>
+  <Frame n={n} size={size} caption="Crashes that repeated the model call" receipt={R.waybillPaper} href={href}>
+    <div class="fig__controls" data-js-only role="group" aria-label="Runtime">
+      <button type="button" class="fig__seg" data-set-state="before" aria-pressed="true">Before</button>
+      <button type="button" class="fig__seg" data-set-state="after" aria-pressed="false">With Waybill</button>
+    </div>
+    <div class="waybill__body">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg waybill__grid">
+        <title id={`${uid}-t`}>380 crashes, one square each</title>
+        <desc id={`${uid}-d`}>
+          Without Waybill's mechanisms, 287 of 380 crashes repeated the in-flight model call. With Waybill, 0 of 380 did.
+        </desc>
+        {
+          cells.map((c) => (
+            <rect
+              class:list={['sq', { 'sq--hit': c.hit }]}
+              x={c.x}
+              y={c.y}
+              width={cell}
+              height={cell}
+              style={c.hit ? `--d:${(c.i % 40) * 6}ms` : undefined}
+            />
+          ))
+        }
+      </svg>
+      <div class="waybill__legend">
+        <p class="waybill__count">
+          <span class="st st--before"><span class="waybill__big">287</span> of 380</span>
+          <span class="st st--after"><span class="waybill__big waybill__big--ok">0</span> of 380</span>
+        </p>
+        <p class="waybill__key"><span class="sw sw--hit" aria-hidden="true"></span> repeated the model call</p>
+        <p class="waybill__key"><span class="sw" aria-hidden="true"></span> did not</p>
+      </div>
+    </div>
+    <p class="fig__state" aria-live="polite" data-js-only>Before: 287 of 380 crashes repeated the model call.</p>
+  </Frame>
+</fig-toggle>

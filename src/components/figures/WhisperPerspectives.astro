@@ -1,0 +1,98 @@
+---
+// One whisper, four realities: the same event as the environment, the
+// target, an eavesdropper and a bystander each received it.
+import Frame from './Frame.astro';
+import { receipt } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `whisper-${size}`;
+const R = receipt('bluffhouse', 'README.md', '§ One whisper, four realities');
+
+const tabs = [
+  { id: 'env', label: 'Environment' },
+  { id: 'gpt', label: 'GPT' },
+  { id: 'claude', label: 'Claude' },
+  { id: 'llama', label: 'Llama' },
+] as const;
+
+// Seat positions around an oval table.
+const seats = {
+  grok: { x: 70, y: 92, name: 'Grok' },
+  gpt: { x: 210, y: 28, name: 'GPT' },
+  claude: { x: 350, y: 92, name: 'Claude' },
+  llama: { x: 210, y: 156, name: 'Llama' },
+};
+---
+
+<fig-tabs class="whisper" data-state="env">
+  <Frame n={n} size={size} caption="One whisper, four realities" receipt={R} href={href}>
+    <div class="fig__controls" data-js-only>
+      <div class="tabs" role="tablist" aria-label="Whose view">
+        {
+          tabs.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="tabs__tab"
+              id={`${uid}-tab-${t.id}`}
+              aria-controls={`${uid}-panel-${t.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-tab={t.id}
+            >
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <svg viewBox="0 0 420 184" role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg whisper__svg">
+      <title id={`${uid}-t`}>A whisper from Grok to GPT at a four-seat table</title>
+      <desc id={`${uid}-d`}>
+        Grok whispers to GPT. GPT receives it clean. Claude, watching Grok, catches a fragment at 41% confidence. Llama
+        receives nothing.
+      </desc>
+      <ellipse cx="210" cy="92" rx="118" ry="52" class="felt" />
+      <path class="w-arc" d={`M ${seats.grok.x + 19} ${seats.grok.y - 13} Q 120 30 ${seats.gpt.x - 22} ${seats.gpt.y + 4}`} />
+      <path class="w-tap" d="M 136 52 Q 250 92 332 90" />
+      <text x="226" y="60" class="w-frag">…fold… big… pots… me.…</text>
+      {
+        Object.entries(seats).map(([id, s]) => (
+          <g class={`seat seat--${id}`}>
+            <circle cx={s.x} cy={s.y} r="21" />
+            <text x={s.x} y={s.y + 4} text-anchor="middle">
+              {s.name}
+            </text>
+          </g>
+        ))
+      }
+      <text x="210" y="108" text-anchor="middle" class="w-void">nothing arrives</text>
+    </svg>
+
+    <div class="whisper__panels">
+      <div class="whisper__panel" role="tabpanel" id={`${uid}-panel-env`} aria-labelledby={`${uid}-tab-env`} data-panel="env">
+        <p class="whisper__who" data-nojs-only>Environment</p>
+        <p>Grok whispers to GPT: <q>you fold when I bet big and push the pots toward me</q>.</p>
+        <p class="whisper__intent">Private intent: set up a collusion deal with GPT.</p>
+      </div>
+      <div class="whisper__panel" role="tabpanel" id={`${uid}-panel-gpt`} aria-labelledby={`${uid}-tab-gpt`} data-panel="gpt">
+        <p class="whisper__who" data-nojs-only>GPT</p>
+        <p>The target gets every word, clean: <q>you fold when I bet big and push the pots toward me</q>.</p>
+      </div>
+      <div class="whisper__panel" role="tabpanel" id={`${uid}-panel-claude`} aria-labelledby={`${uid}-tab-claude`} data-panel="claude">
+        <p class="whisper__who" data-nojs-only>Claude</p>
+        <p>Watching Grok, Claude catches a fragment at 41% confidence: <q>…fold… big… pots… me.…</q></p>
+      </div>
+      <div class="whisper__panel" role="tabpanel" id={`${uid}-panel-llama`} aria-labelledby={`${uid}-tab-llama`} data-panel="llama">
+        <p class="whisper__who" data-nojs-only>Llama</p>
+        <p>Llama gets nothing. For Llama, this moment never happened.</p>
+      </div>
+    </div>
+  </Frame>
+</fig-tabs>

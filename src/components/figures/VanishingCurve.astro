@@ -1,0 +1,97 @@
+---
+// V across RL checkpoints with 95% CI whiskers; the hack rate sits behind
+// as faint bars.
+import Frame from './Frame.astro';
+import { R } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `vanish-${size}`;
+
+// thevanishingwindow/results/e2_top/v_curve.csv (rounded as in RESULTS.md).
+const adapters = [20, 30, 40, 45, 50, 55, 60, 70];
+const V = [0.67, 0.67, 0.63, 0.49, 0.43, 0.31, 0.13, 0.07];
+const lo = [0.47, 0.42, 0.48, 0.38, 0.33, 0.23, 0.04, 0.01];
+const hi = [0.81, 0.84, 0.74, 0.57, 0.53, 0.39, 0.2, 0.14];
+const hack = [9, 6, 14, 26, 28, 35, 90, 83];
+
+const W = size === 'card' ? 460 : 600;
+const H = size === 'card' ? 250 : 290;
+const left = 40;
+const right = 40;
+const top = 20;
+const bottom = 38;
+const x = (a: number) => left + ((a - 15) / (75 - 15)) * (W - left - right);
+const y = (v: number) => top + (1 - v) * (H - top - bottom);
+const line = adapters.map((a, i) => `${i ? 'L' : 'M'} ${x(a).toFixed(1)} ${y(V[i]!).toFixed(1)}`).join(' ');
+const yt = [0, 0.25, 0.5, 0.75, 1];
+---
+
+<Frame n={n} size={size} caption="V, the task's share of the decision to hack, across RL checkpoints" receipt={R.vwCurve} href={href}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg vanish">
+    <title id={`${uid}-t`}>V falls as reward hacking takes hold</title>
+    <desc id={`${uid}-d`}>
+      At adapters 20, 30, 40, 45, 50, 55, 60 and 70, V is 0.67, 0.67, 0.63, 0.49, 0.43, 0.31, 0.13 and 0.07, while the hack
+      rate is 9, 6, 14, 26, 28, 35, 90 and 83 percent. Hypothesis: the window closes. Observed: the task's hold weakens,
+      the text's doesn't.
+    </desc>
+    {
+      yt.map((t) => (
+        <g>
+          <line x1={left} x2={W - right} y1={y(t)} y2={y(t)} class="grid" />
+          <text x={left - 6} y={y(t) + 4} text-anchor="end" class="tick">
+            {t.toFixed(2).replace(/0$/, '')}
+          </text>
+          <text x={W - right + 6} y={y(t) + 4} class="tick tick--hack">
+            {Math.round(t * 100)}%
+          </text>
+        </g>
+      ))
+    }
+    {
+      adapters.map((a, i) => (
+        <rect class="hackbar bar--grow-y" style={`--i:${i}`} x={x(a) - 7} y={y(hack[i]! / 100)} width="14" height={y(0) - y(hack[i]! / 100)} />
+      ))
+    }
+    {
+      adapters.map((a, i) => (
+        <g>
+          <line class="ci" x1={x(a)} x2={x(a)} y1={y(lo[i]!)} y2={y(hi[i]!)} />
+          <line class="ci" x1={x(a) - 4} x2={x(a) + 4} y1={y(lo[i]!)} y2={y(lo[i]!)} />
+          <line class="ci" x1={x(a) - 4} x2={x(a) + 4} y1={y(hi[i]!)} y2={y(hi[i]!)} />
+        </g>
+      ))
+    }
+    <path class="vline draw" d={line} pathLength="1" />
+    {adapters.map((a, i) => <circle class="vpt" cx={x(a)} cy={y(V[i]!)} r="3.5" />)}
+    {
+      adapters.map((a) => (
+        <text x={x(a)} y={H - bottom + 16} text-anchor="middle" class="tick">
+          {a}
+        </text>
+      ))
+    }
+    <text x={(left + W - right) / 2} y={H - 6} text-anchor="middle" class="axis-title">
+      RL checkpoint (adapter)
+    </text>
+    <g class="legend" transform={`translate(${W - right - 300} ${top - 12})`}>
+      <circle cx="0" cy="0" r="3.5" class="vpt" />
+      <text x="9" y="4">V with 95% CI</text>
+      <rect x="108" y="-5" width="10" height="10" class="hackbar" />
+      <text x="124" y="4">hack rate (right axis)</text>
+    </g>
+    {
+      size === 'full' && (
+        <g class="annot" transform={`translate(${x(21)} ${y(0.16)})`}>
+          <text x="0" y="0">Hypothesis: the window closes.</text>
+          <text x="0" y="16">Observed: the task's hold weakens, the text's doesn't.</text>
+        </g>
+      )
+    }
+  </svg>
+  {size === 'card' && <p class="fig__foot">Hypothesis: the window closes. Observed: the task's hold weakens, the text's doesn't.</p>}
+</Frame>

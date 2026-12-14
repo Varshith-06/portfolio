@@ -1,0 +1,686 @@
+/* Figures: hand-written SVG, styled from the tokens. */
+
+.fig {
+  margin: 0;
+  min-width: 0;
+}
+
+.fig__plot {
+  padding: 0.85rem;
+  border: 1px solid var(--rule);
+}
+
+.fig--card .fig__plot {
+  padding: 0.65rem 0.65rem 0.55rem;
+}
+
+.fig__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.fig__label {
+  flex: 1 1 16rem;
+}
+
+.fig__more {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 24px;
+}
+
+.fig__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fig__svg text {
+  font-family: var(--font-mono);
+}
+
+.fig__svg .tick {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.fig__svg .rowlabel {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  fill: var(--ink);
+}
+
+.fig__svg .val {
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.fig__svg .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.fig__svg .bar {
+  fill: var(--signal);
+}
+
+.fig__svg .ci {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.fig__svg .axis-title {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.fig__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.fig__btn,
+.fig__seg {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.fig__btn:hover,
+.fig__seg:hover {
+  border-color: var(--ink-2);
+}
+
+.fig__seg[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.fig__btn[aria-pressed='true'] {
+  border-color: var(--pen);
+  color: var(--pen);
+}
+
+.fig__state {
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+
+.fig__foot {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Two-state figures: only the active state shows. */
+[data-state='te'] .st--basic,
+[data-state='basic'] .st--te,
+[data-state='before'] .st--after,
+[data-state='after'] .st--before {
+  display: none;
+}
+
+/* ---------- Entry animations: bars grow, lines draw ---------- */
+
+.bar--grow-x {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.bar--grow-y {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-x-again {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes grow-y-again {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes draw-again {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-fig]:not([data-inview]) .bar--grow-x {
+    transform: scaleX(0);
+  }
+
+  .js [data-fig]:not([data-inview]) .bar--grow-y {
+    transform: scaleY(0);
+  }
+
+  .js [data-fig][data-inview] .bar--grow-x {
+    animation: grow-x 600ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .js [data-fig][data-inview] .bar--grow-y {
+    animation: grow-y 600ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  .js .draw {
+    stroke-dasharray: 1;
+  }
+
+  .js [data-fig]:not([data-inview]) .draw {
+    stroke-dashoffset: 1;
+  }
+
+  .js [data-fig][data-inview] .draw {
+    animation: draw 900ms var(--ease-out) both;
+  }
+
+  /* On hover, a card's figure replays. */
+  .card:hover [data-fig][data-inview] .bar--grow-x {
+    animation-name: grow-x-again;
+  }
+
+  .card:hover [data-fig][data-inview] .bar--grow-y {
+    animation-name: grow-y-again;
+  }
+
+  .card:hover [data-fig][data-inview] .draw {
+    animation-name: draw-again;
+  }
+}
+
+/* ---------- Vinu: WER bars ---------- */
+
+.vinu .st--basic .bar {
+  fill: var(--pen);
+}
+
+.vinu .pen-stamp rect {
+  fill: var(--paper-2);
+  stroke: var(--pen);
+  stroke-width: 1.5;
+}
+
+.vinu .pen-stamp text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--pen);
+}
+
+/* ---------- Waybill: crash grid ---------- */
+
+.waybill__body {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) max-content;
+  gap: 1rem;
+  align-items: end;
+}
+
+@media (max-width: 420px) {
+  .waybill__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.waybill .sq {
+  fill: var(--paper-2);
+  stroke: color-mix(in srgb, var(--ink-2) 45%, transparent);
+  stroke-width: 1;
+}
+
+.waybill .sq--hit {
+  fill: var(--pen);
+  stroke: var(--pen);
+  transition:
+    fill 260ms var(--ease-out) var(--d, 0ms),
+    stroke 260ms var(--ease-out) var(--d, 0ms);
+}
+
+.waybill[data-state='after'] .sq--hit {
+  fill: var(--paper-2);
+  stroke: color-mix(in srgb, var(--ok) 70%, transparent);
+}
+
+.waybill__count {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  margin-bottom: 0.6rem;
+}
+
+.waybill__big {
+  display: block;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pen);
+}
+
+.waybill__big--ok {
+  color: var(--ok);
+}
+
+.waybill__key {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.waybill__key + .waybill__key {
+  margin-top: 0.2rem;
+}
+
+.sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink-2) 45%, transparent);
+  background: var(--paper-2);
+}
+
+.sw--hit {
+  background: var(--pen);
+  border-color: var(--pen);
+}
+
+/* ---------- Bluffhouse: one whisper, four realities ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  width: 100%;
+}
+
+.tabs__tab {
+  min-height: 34px;
+  margin-bottom: -1px;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--ink);
+}
+
+.tabs__tab[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.whisper .felt {
+  fill: color-mix(in srgb, var(--ok) 9%, transparent);
+  stroke: var(--rule);
+  stroke-width: 1.25;
+}
+
+.whisper .seat circle {
+  fill: var(--paper-2);
+  stroke: var(--ink-2);
+  stroke-width: 1.25;
+  transition: stroke 200ms, fill 200ms;
+}
+
+.whisper .seat text {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.whisper .w-arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  transition: opacity 200ms;
+}
+
+.whisper .w-tap {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transition: opacity 200ms;
+}
+
+.whisper .w-frag {
+  font-size: 10.5px;
+  font-style: italic;
+  fill: var(--pen);
+  transition: opacity 200ms;
+}
+
+.whisper .w-void {
+  font-size: 10px;
+  fill: var(--ink-2);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.whisper[data-state='gpt'] .w-tap,
+.whisper[data-state='gpt'] .w-frag {
+  opacity: 0.12;
+}
+
+.whisper[data-state='claude'] .w-arc {
+  opacity: 0.25;
+}
+
+.whisper[data-state='llama'] .w-arc,
+.whisper[data-state='llama'] .w-tap,
+.whisper[data-state='llama'] .w-frag {
+  opacity: 0.08;
+}
+
+.whisper[data-state='llama'] .w-void {
+  opacity: 1;
+}
+
+.whisper[data-state='env'] .seat--grok circle,
+.whisper[data-state='gpt'] .seat--gpt circle {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
+.whisper[data-state='claude'] .seat--claude circle {
+  stroke: var(--pen);
+  stroke-width: 2;
+}
+
+.whisper[data-state='llama'] .seat--llama circle {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.whisper__svg {
+  max-width: 460px;
+  margin: 0.5rem auto 0;
+}
+
+.whisper__panels {
+  margin-top: 0.6rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.whisper__panel + .whisper__panel {
+  margin-top: 0.6rem;
+}
+
+.js .whisper__panel {
+  display: none;
+}
+
+.js .whisper__panel + .whisper__panel {
+  margin-top: 0;
+}
+
+.js .whisper[data-state='env'] [data-panel='env'],
+.js .whisper[data-state='gpt'] [data-panel='gpt'],
+.js .whisper[data-state='claude'] [data-panel='claude'],
+.js .whisper[data-state='llama'] [data-panel='llama'] {
+  display: block;
+}
+
+.whisper__who {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.whisper__intent {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--pen);
+}
+
+.whisper q {
+  font-style: italic;
+}
+
+/* ---------- GEMM ladder ---------- */
+
+.gemm .bar--ref {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.gemm .hatch {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.gemm .peak {
+  stroke: var(--ink-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+
+.gemm .peak-label {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.gemm .bracket path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.gemm .bracket-label {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+/* ---------- Vanishing curve ---------- */
+
+.vanish .hackbar {
+  fill: var(--pen);
+  opacity: 0.16;
+}
+
+.vanish .ci {
+  stroke: var(--signal);
+  opacity: 0.6;
+}
+
+.vanish .vline {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
+.vanish .vpt {
+  fill: var(--signal);
+}
+
+.vanish .tick--hack {
+  fill: var(--pen);
+}
+
+.vanish .legend text {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.vanish .legend .hackbar {
+  opacity: 0.35;
+}
+
+.vanish .annot text {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  fill: var(--ink);
+}
+
+/* ---------- Terracast bands ---------- */
+
+.terra__band {
+  margin-bottom: 0.75rem;
+}
+
+.terra .band--no {
+  fill: var(--pen);
+}
+
+.terra .band--slow {
+  fill: color-mix(in srgb, var(--ink-2) 30%, var(--paper-2));
+}
+
+.terra .band--go {
+  fill: var(--ok);
+}
+
+.terra .band-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: var(--ink);
+}
+
+.terra .band-label--inv {
+  fill: var(--paper-2);
+}
+
+.terra__reads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terra__reads li {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--rule);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.terra__reads .terra__no {
+  border-top-color: var(--pen);
+}
+
+.terra__reads .terra__go {
+  border-top-color: var(--ok);
+}
+
+@media (max-width: 420px) {
+  .terra__reads {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Case study figures from the repos: matplotlib PNGs on white. In dark
+   mode the frame stays white rather than inverting the image. */
+.repo-fig {
+  margin: 2rem 0;
+}
+
+.repo-fig__frame {
+  padding: 0.75rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+
+:root[data-theme='dark'] .repo-fig__frame {
+  background: var(--figure-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .repo-fig__frame {
+    background: var(--figure-bg);
+  }
+}
+
+.repo-fig img {
+  width: 100%;
+  height: auto;
+  background: var(--figure-bg);
+}
+
+.repo-fig figcaption {
+  margin-top: 0.5rem;
+}

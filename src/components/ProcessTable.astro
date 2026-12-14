@@ -1,0 +1,38 @@
+---
+// A ps-style table, a nod to the process monitor on the GitHub profile.
+import { nowRows, nowUpdated } from '../data/now';
+---
+
+<div class="ps">
+  <p class="ps__head">
+    <span>agentos ▸ process monitor</span>
+    <span>updated {nowUpdated}</span>
+  </p>
+  <div class="ps__scroll">
+    <table class="ps__table">
+      <caption class="visually-hidden">What I am working on now, updated {nowUpdated}</caption>
+      <thead>
+        <tr>
+          <th scope="col">PID</th>
+          <th scope="col">PROCESS</th>
+          <th scope="col">STATE</th>
+          <th scope="col">NOTES</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          nowRows.map((r) => (
+            <tr>
+              <td class="ps__pid">{r.pid}</td>
+              <td class="ps__proc">{r.process}</td>
+              <td>
+                <span class:list={['ps__state', `ps__state--${r.state.toLowerCase().replace(' ', '-')}`]}>{r.state}</span>
+              </td>
+              <td class="ps__notes">{r.notes}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

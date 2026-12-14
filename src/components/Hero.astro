@@ -1,0 +1,137 @@
+---
+import Readout from './Readout.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { readouts, type Lens } from '../data/lenses';
+import { url } from '../lib/url';
+
+interface Props {
+  lens: Lens;
+}
+const { lens } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-name">
+  <div class="hero__text">
+    <h1 class="display hero__name" id="hero-name">Sai Varshith Paluru</h1>
+    <p class="hero__line" transition:name="hero-line">{lens.hero}</p>
+    <p class="hero__meta">
+      {
+        site.meta.map((m, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <span class="hero__meta-item">{m}</span>
+          </>
+        ))
+      }
+    </p>
+    <ul class="hero__actions" role="list">
+      <li>
+        <a class="btn btn--primary" href={`mailto:${site.email}`}><Icon name="mail" /> Email</a>
+      </li>
+      <li><a class="btn" href={url(site.cv)}>CV (PDF)</a></li>
+      <li>
+        <a class="btn" href={site.github}><Icon name="github" /> GitHub</a>
+      </li>
+      <li>
+        <a class="btn" href={site.linkedin}><Icon name="linkedin" /> LinkedIn</a>
+      </li>
+    </ul>
+    <p class="hero__status"><span class="hero__led" aria-hidden="true"></span>{site.status}</p>
+  </div>
+
+  <aside class="hero__readouts graph-paper raised" aria-labelledby="readouts-title">
+    <p class="label" id="readouts-title">Readouts</p>
+    <dl class="hero__list">
+      {lens.readouts.map((id) => <Readout r={readouts[id]} />)}
+    </dl>
+    <p class="figcap hero__cap">Tap a number for the file it came from.</p>
+  </aside>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3rem, 7vw, 5rem);
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+
+  .hero__name {
+    font-size: var(--size-hero);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero__line {
+    font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+    line-height: 1.4;
+    max-width: 30ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero__meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero__meta-item {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .hero__meta-item {
+      white-space: normal;
+    }
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__status {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .hero__led {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    transform: translateY(-1px);
+  }
+
+  .hero__readouts {
+    padding: 1.25rem 1.4rem 1rem;
+  }
+
+  .hero__list {
+    margin: 0.75rem 0 0;
+  }
+
+  .hero__cap {
+    margin-top: 0.5rem;
+  }
+</style>

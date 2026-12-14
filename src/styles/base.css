@@ -404,32 +404,28 @@ hr {
   color: var(--ink);
 }
 
-/* The red pen: a 2px --pen strike that draws left to right once. */
+/* The red pen: a 2px --pen strike that draws left to right once. A
+   background line (not text-decoration) so it can animate and still cover
+   every line of a phrase that wraps. */
 .struck {
-  position: relative;
-  display: inline-block;
   color: var(--ink-2);
   text-decoration: none;
+  background-image: linear-gradient(var(--pen), var(--pen));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-.struck::after {
-  content: '';
-  position: absolute;
-  left: -0.08em;
-  right: -0.08em;
-  top: 52%;
-  height: 2px;
-  background: var(--pen);
-  transform-origin: left center;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-strike]:not([data-inview]) .struck {
+    background-size: 0% 2px;
+  }
 
-.js [data-strike]:not([data-inview]) .struck::after {
-  transform: scaleX(0);
-}
-
-.js [data-strike][data-inview] .struck::after {
-  transition: transform var(--t-strike) var(--ease-out);
-  transform: scaleX(1);
+  .js [data-strike][data-inview] .struck {
+    transition: background-size var(--t-strike) var(--ease-out);
+  }
 }
 
 /* Screen-reader only */

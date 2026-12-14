@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import Receipt from './Receipt.astro';
+import type { Correction } from '../data/types';
+
+interface Props {
+  c: Correction;
+  i: number;
+}
+const { c, i } = Astro.props;
+---
+
+<li class="corr" data-strike>
+  <span class="corr__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+  <div class="corr__body">
+    <p class:list={['corr__vals', { 'corr__vals--long': c.struck.length + c.correct.length > 44 }]}>
+      <span class="visually-hidden">Wrong: </span>
+      <del class="struck">{c.struck}</del>
+      <Icon name="arrow-e" class="corr__arrow" />
+      <span class="visually-hidden">. Right: </span>
+      <ins class="corr__right">{c.correct}</ins>
+    </p>
+    <p class="corr__why">{c.why}</p>
+    <p class="corr__meta">
+      <a href={c.projectHref}>{c.project}</a>
+      <span aria-hidden="true"> · </span>
+      <Receipt receipt={c.receipt} bare class="rnum--tag">receipt</Receipt>
+    </p>
+  </div>
+</li>

@@ -1,0 +1,98 @@
+---
+// The GEMM ladder at N = 4096: three hand-written kernels, then two
+// libraries as hatched reference bars, under the FP32 peak.
+import Frame from './Frame.astro';
+import { R } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `gemm-${size}`;
+
+// matmul-gpu/results/exp1_ladder.csv and README headline table.
+const bars = [
+  { name: 'Naive', v: 813, ref: false },
+  { name: 'Tiled', v: 1063, ref: false },
+  { name: 'Reg-blocked', v: 5220, ref: false },
+  { name: 'CLBlast', v: 5764, ref: true },
+  { name: 'cuBLAS', v: 7092, ref: true },
+];
+const PEAK = 13640;
+
+const W = size === 'card' ? 460 : 600;
+const H = size === 'card' ? 260 : 280;
+const left = 46;
+const right = 12;
+const top = 18;
+const bottom = 40;
+const max = 14000;
+const y = (v: number) => top + (1 - v / max) * (H - top - bottom);
+const slot = (W - left - right) / bars.length;
+const bw = Math.min(56, slot * 0.6);
+const bx = (i: number) => left + slot * i + (slot - bw) / 2;
+const ticks = [0, 4000, 8000, 12000];
+const fmt = (v: number) => v.toLocaleString('en-US');
+const reg = bars[2]!;
+const clb = bars[3]!;
+---
+
+<Frame n={n} size={size} caption="FP32 GEMM on an RTX 4060 at N = 4096, GFLOPS" receipt={R.gpuLadder} href={href}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg gemm">
+    <title id={`${uid}-t`}>GEMM optimisation ladder, GFLOPS at N = 4096</title>
+    <desc id={`${uid}-d`}>
+      Naive 813, tiled 1,063, register-blocked 5,220 GFLOPS. Reference libraries: CLBlast 5,764 and cuBLAS 7,092. FP32 peak
+      13,640. The register-blocked kernel reaches 91% of CLBlast.
+    </desc>
+    <defs>
+      <pattern id={`${uid}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" class="hatch" />
+      </pattern>
+    </defs>
+    {
+      ticks.map((t) => (
+        <g>
+          <line x1={left} x2={W - right} y1={y(t)} y2={y(t)} class="grid" />
+          <text x={left - 6} y={y(t) + 4} text-anchor="end" class="tick">
+            {t === 0 ? '0' : `${t / 1000}k`}
+          </text>
+        </g>
+      ))
+    }
+    <line x1={left} x2={W - right} y1={y(PEAK)} y2={y(PEAK)} class="peak" />
+    <text x={W - right} y={y(PEAK) - 6} text-anchor="end" class="peak-label">FP32 peak 13,640</text>
+    {
+      bars.map((b, i) => (
+        <g style={`--i:${i}`}>
+          <rect
+            class:list={['bar', 'bar--grow-y', { 'bar--ref': b.ref }]}
+            x={bx(i)}
+            y={y(b.v)}
+            width={bw}
+            height={y(0) - y(b.v)}
+            style={b.ref ? `fill:url(#${uid}-hatch)` : undefined}
+          />
+          <text x={bx(i) + bw / 2} y={y(b.v) - 6} text-anchor="middle" class="val">
+            {fmt(b.v)}
+          </text>
+          <text x={bx(i) + bw / 2} y={H - bottom + 16} text-anchor="middle" class="rowlabel">
+            {b.name}
+          </text>
+          {b.ref && (
+            <text x={bx(i) + bw / 2} y={H - bottom + 30} text-anchor="middle" class="tick">
+              reference
+            </text>
+          )}
+        </g>
+      ))
+    }
+    <g class="bracket">
+      <path d={`M ${bx(2) + bw / 2} ${y(reg.v) - 20} V ${y(clb.v) - 30} H ${bx(3) + bw / 2} V ${y(clb.v) - 20}`} />
+      <text x={(bx(2) + bx(3)) / 2 + bw / 2} y={y(clb.v) - 36} text-anchor="middle" class="bracket-label">
+        91% of CLBlast
+      </text>
+    </g>
+  </svg>
+</Frame>

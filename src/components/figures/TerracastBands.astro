@@ -1,0 +1,54 @@
+---
+// Three readouts on a GO / SLOW-GO / NO-GO band.
+import Frame from './Frame.astro';
+import Num from '../Num.astro';
+import { R } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `terra-${size}`;
+const W = size === 'card' ? 420 : 560;
+const a = Math.round(W * 0.27);
+const b = Math.round(W * 0.57);
+---
+
+<Frame n={n} size={size} caption="Forecast-aware route planning at a 7-day horizon, against current-condition planning" href={href}>
+  <div class="terra">
+    <svg viewBox={`0 0 ${W} 64`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg terra__band">
+      <title id={`${uid}-t`}>Soil strength decides GO, SLOW-GO or NO-GO</title>
+      <desc id={`${uid}-d`}>
+        A band from NO-GO through SLOW-GO to GO. Forecasting soil strength (R squared 0.922) cut trips into impassable,
+        NO-GO terrain by 27% and trips held back unnecessarily by 22%, at 7 days, against planning on current conditions.
+      </desc>
+      <g class="bar--grow-x">
+        <rect x="0" y="18" width={a} height="22" class="band band--no" />
+        <rect x={a} y="18" width={b - a} height="22" class="band band--slow" />
+        <rect x={b} y="18" width={W - b} height="22" class="band band--go" />
+      </g>
+      <text x={a / 2} y="33.5" text-anchor="middle" class="band-label band-label--inv">NO-GO</text>
+      <text x={(a + b) / 2} y="33.5" text-anchor="middle" class="band-label">SLOW-GO</text>
+      <text x={(b + W) / 2} y="33.5" text-anchor="middle" class="band-label band-label--inv">GO</text>
+      <text x="0" y="58" class="tick">weak soil</text>
+      <text x={W} y="58" text-anchor="end" class="tick">strong soil</text>
+      <text x={W / 2} y="11" text-anchor="middle" class="tick">soil strength (rating cone index)</text>
+    </svg>
+    <ul class="terra__reads" role="list">
+      <li>
+        <Num value="0.922" receipt={R.tcPaper} size="md" />
+        <span>R² for soil strength</span>
+      </li>
+      <li class="terra__no">
+        <Num value="−27%" receipt={R.tcPlanner} size="md" />
+        <span>trips into impassable NO-GO terrain</span>
+      </li>
+      <li class="terra__go">
+        <Num value="−22%" receipt={R.tcPlanner} size="md" />
+        <span>trips held back from GO ground unnecessarily</span>
+      </li>
+    </ul>
+  </div>
+</Frame>

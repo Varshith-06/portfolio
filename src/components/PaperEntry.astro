@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import type { Paper } from '../data/types';
+
+interface Props {
+  p: Paper;
+}
+const { p } = Astro.props;
+const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Preprint: '' } as const;
+---
+
+<li class="paper">
+  <div class="paper__top">
+    <span class:list={['chip', statusClass[p.status]]}>{p.status}</span>
+    <span class="paper__venue">{p.venue}</span>
+  </div>
+  <h3 class="display paper__title">{p.title}</h3>
+  <p class="paper__authors">
+    {
+      p.authors.map((a, i) => (
+        <>
+          {i > 0 && ', '}
+          {i === p.me ? <strong>{a}</strong> : a}
+        </>
+      ))
+    }
+    {p.authors.length === 1 && <span class="muted"> (sole author)</span>}
+  </p>
+  <ul class="links paper__links" role="list">
+    {
+      p.links.map((l) => (
+        <li>
+          <a href={l.href}>
+            {l.label} <Icon name="arrow-ne" size="0.85em" />
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <copy-bibtex class="bib">
+        <button type="button" class="bib__btn" data-js-only>BibTeX</button>
+        <span class="bib__status" role="status" aria-live="polite"></span>
+        <details class="bib__details">
+          <summary>BibTeX</summary>
+          <pre class="bib__src"><code>{p.bibtex}</code></pre>
+        </details>
+      </copy-bibtex>
+    </li>
+  </ul>
+</li>

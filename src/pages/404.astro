@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { lenses, lensOrder } from '../data/lenses';
+import { url } from '../lib/url';
+---
+
+<Base title="No receipt for this page — Sai Varshith Paluru" description="This page does not exist.">
+  <div class="wrap nf">
+    <p class="label">Error 404</p>
+    <h1 class="display nf__title">No receipt for this page.</h1>
+    <p class="nf__text">There is no file behind this address. Every number on this site links to its source; this one has none.</p>
+    <ul class="links nf__links" role="list">
+      {
+        lensOrder.map((id) => (
+          <li>
+            <a href={url(lenses[id].path)}>
+              <Icon name="arrow-w" size="0.9em" /> {id === 'both' ? 'Home' : `${lenses[id].label} lens`}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+
+  .nf__title {
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .nf__text {
+    max-width: 52ch;
+    color: var(--ink-2);
+    margin-bottom: 2rem;
+  }
+</style>

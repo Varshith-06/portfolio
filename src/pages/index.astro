@@ -1,18 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
+import Home from '../components/Home.astro';
 ---
-<Base>
-  <div class="wrap">
-    <section class="sec">
-      <div class="sec__margin"><p class="label">§0 · Type</p><p class="sec__note">Type specimen for the design tokens.</p></div>
-      <div class="sec__body prose">
-        <h1 class="display" style="font-size: var(--size-hero)">Sai Varshith <em>Paluru</em></h1>
-        <p>IBM Plex Sans at 17px with a 1.6 line height and a 68ch measure.</p>
-        <p class="ba" style="font-size:2.5rem"><span class="ba__before">154%</span><span class="ba__after">32.4%</span></p>
-        <p data-strike data-inview><span class="struck mono">13.3% WER</span> → <span class="mono">32.4% WER</span></p>
-        <p><span class="chip chip--ok">Accepted</span> <span class="chip">Preprint</span></p>
-        <div class="graph-paper raised" style="height:120px"></div>
-      </div>
-    </section>
-  </div>
-</Base>
+
+<Home lensId="both" />

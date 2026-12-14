@@ -1,0 +1,49 @@
+---
+// A headline number: optional before -> after, optional unit, and a receipt.
+import type { Receipt as R } from '../data/types';
+import Receipt from './Receipt.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  value: string;
+  before?: string;
+  unit?: string;
+  receipt?: R;
+  source?: 'from resume';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Count up once when the number enters the viewport. */
+  count?: boolean;
+  class?: string;
+}
+
+const { value, before, unit, receipt, source, size = 'md', count = false, class: cls } = Astro.props;
+const countable = count && /^[^0-9]*[0-9][0-9,]*(\.[0-9]+)?[^0-9]*$/.test(value) && /[1-9]/.test(value);
+---
+
+<span class:list={['num', `num--${size}`, cls]}>
+  {
+    before && (
+      <>
+        <span class="num__before">{before}</span>
+        <Icon name="arrow-e" class="num__arrow" />
+        <span class="visually-hidden"> to </span>
+      </>
+    )
+  }
+  {
+    receipt ? (
+      <Receipt receipt={receipt}>
+        <span class="num__value" data-count={countable ? '' : undefined}>{value}</span>
+      </Receipt>
+    ) : (
+      <span
+        class="num__value num__value--plain"
+        title={source === 'from resume' ? 'From the resume: no public source' : undefined}
+        data-count={countable ? '' : undefined}
+      >
+        {value}
+      </span>
+    )
+  }
+  {unit && <span class="num__unit">{unit}</span>}
+</span>

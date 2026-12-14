@@ -1,0 +1,39 @@
+---
+import { honors } from '../data/honors';
+import { toolbox } from '../data/toolbox';
+---
+
+<div class="hon">
+  <div class="hon__col">
+    <h3 class="label hon__h">Honors</h3>
+    <ul class="hon__list" role="list">
+      {honors.map((h) => <li title={h.source === 'from resume' ? 'From the resume: no public source' : undefined}>{h.text}</li>)}
+    </ul>
+  </div>
+  <div class="hon__col hon__col--wide">
+    <h3 class="label hon__h">Toolbox</h3>
+    <table class="tools">
+      <caption class="visually-hidden">Tools and the projects where I used them</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tools</th>
+          <th scope="col">Where I used them</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          toolbox.map((t) => (
+            <tr>
+              <td class="tools__tools">{t.tools}</td>
+              <td>
+                {t.where.map((w, i) => (
+                  <>{i > 0 && ', '}<a href={w.href}>{w.label}</a></>
+                ))}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+---
+// Paper (light) or night lab (dark). Follows the system until clicked; the
+// choice is stored in localStorage. Hidden without JavaScript, where the
+// system setting applies.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<theme-toggle class:list={['theme', cls]} data-js-only>
+  <button type="button" class="theme__btn" aria-pressed="false">
+    <span class="theme__dot" aria-hidden="true"></span>
+    <span class="theme__text">Night</span>
+  </button>
+</theme-toggle>
+
+<style>
+  .theme__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  .theme__btn:hover {
+    color: var(--ink);
+    border-color: var(--ink-2);
+  }
+
+  .theme__dot {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+// Research · Both · Engineering. Each option is a link to its route, so the
+// control works without JavaScript; <lens-switch> adds arrow-key movement.
+import { lenses, lensOrder } from '../data/lenses';
+import type { LensId } from '../data/types';
+import { url } from '../lib/url';
+
+interface Props {
+  current?: LensId;
+  class?: string;
+}
+const { current, class: cls } = Astro.props;
+---
+
+<lens-switch class:list={['lens', cls]}>
+  <nav aria-label="Reading lens">
+    <ul class="lens__list" role="list">
+      {
+        lensOrder.map((id) => (
+          <li>
+            <a
+              class="lens__opt"
+              href={url(lenses[id].path)}
+              aria-current={current === id ? 'page' : undefined}
+              data-lens={id}
+            >
+              {lenses[id].label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</lens-switch>
+
+<style>
+  .lens {
+    display: block;
+  }
+
+  .lens__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper-2);
+  }
+
+  .lens__list li {
+    flex: 1 1 auto;
+  }
+
+  .lens__list li + li {
+    border-left: 1px solid var(--rule);
+  }
+
+  .lens__opt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0.2rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lens__opt:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--rule) 35%, transparent);
+  }
+
+  .lens__opt[aria-current='page'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .lens__opt:focus-visible {
+    outline-offset: -2px;
+  }
+</style>

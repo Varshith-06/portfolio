@@ -1,0 +1,69 @@
+---
+// One home page, three lenses. Ordering and copy come from src/data/lenses.ts.
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Section from './Section.astro';
+import ProjectCard from './ProjectCard.astro';
+import Correction from './Correction.astro';
+import PaperEntry from './PaperEntry.astro';
+import Ledger from './Ledger.astro';
+import MoreWorkTable from './MoreWorkTable.astro';
+import ProcessTable from './ProcessTable.astro';
+import Toolbox from './Toolbox.astro';
+import { lenses, sectionMeta } from '../data/lenses';
+import { projects } from '../data/projects';
+import { corrections, correctionsIntro } from '../data/corrections';
+import { papers } from '../data/papers';
+import { site } from '../data/site';
+import type { LensId } from '../data/types';
+
+interface Props {
+  lensId: LensId;
+}
+const lens = lenses[Astro.props.lensId];
+const title = lens.id === 'both' ? site.title : `${site.name} — ${lens.title}`;
+---
+
+<Base lens={lens.id} title={title} description={lens.hero}>
+  <div class="wrap home" data-lens-page={lens.id}>
+    <Hero lens={lens} />
+    {
+      lens.sections.map((id, i) => {
+        const meta = sectionMeta[id];
+        const n = i + 1;
+        return (
+          <Section id={id} n={n} label={meta.label} title={meta.title} note={meta.note}>
+            {id === 'work' && (
+              <div class="cards">
+                {lens.projects.map((pid, k) => (
+                  <ProjectCard p={projects[pid]} lens={lens} fig={k + 1} />
+                ))}
+              </div>
+            )}
+            {id === 'corrections' && (
+              <>
+                <p class="sec__intro">{correctionsIntro}</p>
+                <ol class="corrs" role="list">
+                  {corrections.map((c, k) => (
+                    <Correction c={c} i={k} />
+                  ))}
+                </ol>
+              </>
+            )}
+            {id === 'papers' && (
+              <ol class="papers" role="list">
+                {papers.map((p) => (
+                  <PaperEntry p={p} />
+                ))}
+              </ol>
+            )}
+            {id === 'experience' && <Ledger />}
+            {id === 'more' && <MoreWorkTable lens={lens} />}
+            {id === 'now' && <ProcessTable />}
+            {id === 'honors' && <Toolbox />}
+          </Section>
+        );
+      })
+    }
+  </div>
+</Base>

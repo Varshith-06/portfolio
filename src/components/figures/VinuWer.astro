@@ -1,0 +1,104 @@
+---
+// Horizontal WER bars with 95% CI whiskers. A toggle re-scores the same
+// outputs with Whisper's default normaliser, which reads far too low.
+import Frame from './Frame.astro';
+import Receipt from '../Receipt.astro';
+import { R } from '../../data/receipts';
+
+interface Props {
+  n: number | string;
+  size?: 'card' | 'full';
+  href?: string;
+}
+const { n, size = 'card', href } = Astro.props;
+const uid = `vinu-${size}`;
+
+// Vinu/results/wer.csv, test_fleurs rows (CI bounds rounded as in the README).
+const rows = [
+  { name: 'Zero-shot', te: [154.2, 139.8, 170.6], basic: [197.7, 189.2, 207.0] },
+  { name: 'LoRA 2k', te: [44.2, 41.9, 46.9], basic: [19.3, 17.9, 20.9] },
+  { name: 'LoRA 4k', te: [32.4, 30.7, 34.3], basic: [13.3, 12.0, 14.8] },
+] as const;
+
+const W = size === 'card' ? 420 : 600;
+const left = 72;
+const right = 40;
+const top = 14;
+const rowH = 40;
+const barH = 16;
+const H = top + rows.length * rowH + 30;
+const max = 220;
+const x = (v: number) => left + (v / max) * (W - left - right);
+const ticks = [0, 50, 100, 150, 200];
+const states = ['te', 'basic'] as const;
+---
+
+<fig-toggle class="vinu" data-state="te" data-label-te="Scored with the Telugu-safe normaliser." data-label-basic="Scored with Whisper's default normaliser: wrong, it splits Telugu words.">
+  <Frame n={n} size={size} caption="Telugu WER on FLEURS test, with 95% CIs" receipt={R.vinuWer} href={href}>
+    <div class="fig__controls" data-js-only>
+      <button type="button" class="fig__btn" data-toggle-states="te basic" aria-pressed="false">
+        Score with Whisper's default normaliser
+      </button>
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="fig__svg">
+      <title id={`${uid}-t`}>Telugu word error rate on FLEURS test, three models</title>
+      <desc id={`${uid}-d`}>
+        With the Telugu-safe normaliser: zero-shot 154.2% (CI 139.8–170.6), LoRA 2k steps 44.2% (41.9–46.9), LoRA 4k
+        steps 32.4% (30.7–34.3). With Whisper's default normaliser the same outputs read 197.7%, 19.3% and 13.3%, which is
+        wrong because it splits Telugu words into fragments.
+      </desc>
+      <g class="axis">
+        {
+          ticks.map((t) => (
+            <g>
+              <line x1={x(t)} x2={x(t)} y1={top - 4} y2={H - 24} class="grid" />
+              <text x={x(t)} y={H - 8} text-anchor="middle" class="tick">
+                {t}%
+              </text>
+            </g>
+          ))
+        }
+      </g>
+      {
+        rows.map((r, i) => {
+          const y = top + i * rowH + (rowH - barH) / 2;
+          return (
+            <text x={left - 10} y={y + barH / 2 + 4} text-anchor="end" class="rowlabel">
+              {r.name}
+            </text>
+          );
+        })
+      }
+      {
+        states.map((s) => (
+          <g class={`st st--${s}`}>
+            {rows.map((r, i) => {
+              const [v, lo, hi] = r[s];
+              const y = top + i * rowH + (rowH - barH) / 2;
+              const cy = y + barH / 2;
+              return (
+                <g style={`--i:${i}`}>
+                  <rect class="bar bar--grow-x" x={x(0)} y={y} width={x(v) - x(0)} height={barH} />
+                  <line class="ci" x1={x(lo)} x2={x(hi)} y1={cy} y2={cy} />
+                  <line class="ci" x1={x(lo)} x2={x(lo)} y1={cy - 5} y2={cy + 5} />
+                  <line class="ci" x1={x(hi)} x2={x(hi)} y1={cy - 5} y2={cy + 5} />
+                  <text x={Math.min(x(hi) + 6, W - right + 4)} y={cy + 4} class="val">
+                    {v.toFixed(1)}%
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        ))
+      }
+      <g class="st st--basic pen-stamp" transform={`translate(${x(62)} ${top + rowH * 1 + 4}) rotate(-4)`}>
+        <rect x="0" y="0" width="190" height="24" rx="2" />
+        <text x="95" y="16.5" text-anchor="middle">Wrong: splits Telugu words</text>
+      </g>
+    </svg>
+    <p class="fig__state" aria-live="polite" data-js-only>Scored with the Telugu-safe normaliser.</p>
+    <p class="fig__foot">
+      INT8 on a laptop CPU: <Receipt receipt={R.vinuBench}>3.9× real time, 308 MB, 31.9% WER</Receipt>
+    </p>
+  </Frame>
+</fig-toggle>

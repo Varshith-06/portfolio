@@ -1,4 +1,235 @@
 ---
-interface Props { lens?: string }
+import Monogram from './Monogram.astro';
+import LensSwitch from './LensSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+import { lenses } from '../data/lenses';
+import type { LensId } from '../data/types';
+import { url } from '../lib/url';
+import { site } from '../data/site';
+
+interface Props {
+  lens?: LensId;
+}
+const { lens } = Astro.props;
+
+// On a home page the section links stay on that page; elsewhere they go
+// to the default home page.
+const home = url(lenses[lens ?? 'both'].path);
+const nav = [
+  { id: 'work', label: 'Work' },
+  { id: 'corrections', label: 'Corrections' },
+  { id: 'papers', label: 'Papers' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'now', label: 'Now' },
+];
+const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
 ---
-<header class="wrap"><span class="label">svp</span></header>
+
+<header class="hdr" data-hdr transition:name="site-header" transition:animate="none">
+  <div class="hdr__bar wrap">
+    <a class="hdr__brand" href={url('/')} aria-label={`${site.name}, home`}>
+      <Monogram />
+    </a>
+
+    <nav class="hdr__nav" aria-label="Sections">
+      <ul role="list">
+        {nav.map((n) => (<li><a href={href(n.id)}>{n.label}</a></li>))}
+      </ul>
+    </nav>
+
+    <LensSwitch current={lens} class="hdr__lens" />
+
+    <div class="hdr__tools">
+      <ThemeToggle />
+      <a class="hdr__cv" href={url(site.cv)}>CV <Icon name="arrow-ne" size="0.85em" /></a>
+      <details class="hdr__menu">
+        <summary>Menu</summary>
+        <nav class="hdr__sheet" aria-label="Sections">
+          <ul role="list">
+            {nav.map((n) => (<li><a href={href(n.id)}>{n.label}</a></li>))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid transparent;
+    transition: border-color 160ms linear;
+  }
+
+  :global(.is-scrolled) .hdr {
+    border-bottom-color: var(--rule);
+  }
+
+  .hdr__bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: 'brand nav lens tools';
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-height: var(--header-h);
+  }
+
+  .hdr__brand {
+    grid-area: brand;
+  }
+
+  .hdr__nav {
+    grid-area: nav;
+  }
+
+  .hdr :global(.hdr__lens) {
+    grid-area: lens;
+  }
+
+  .hdr__tools {
+    grid-area: tools;
+  }
+
+  .hdr__brand {
+    display: inline-flex;
+    text-decoration: none;
+    padding: 4px;
+    margin-left: -4px;
+  }
+
+  .hdr__nav ul {
+    display: flex;
+    justify-content: center;
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hdr__nav a,
+  .hdr__sheet a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .hdr__nav a:hover,
+  .hdr__sheet a:hover {
+    color: var(--signal);
+    text-decoration: underline;
+  }
+
+  .hdr__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .hdr__cv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .hdr__cv:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .hdr__menu {
+    display: none;
+    position: relative;
+  }
+
+  .hdr__menu summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .hdr__menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hdr__menu[open] summary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .hdr__sheet {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 200px;
+    padding: 0.5rem 0;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    box-shadow: 1px 1px 0 var(--rule);
+  }
+
+  .hdr__sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hdr__sheet a {
+    display: block;
+    padding: 0.6rem 1rem;
+  }
+
+  @media (max-width: 1040px) {
+    .hdr__bar {
+      grid-template-areas: 'brand . lens tools';
+    }
+
+    .hdr__nav {
+      display: none;
+    }
+
+    .hdr__menu {
+      display: block;
+    }
+  }
+
+  /* On phones the lens control gets its own row and stays visible. */
+  @media (max-width: 640px) {
+    .hdr__bar {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'brand tools'
+        'lens lens';
+      padding-block: 0.5rem;
+    }
+
+    .hdr__tools {
+      justify-self: end;
+    }
+  }
+</style>

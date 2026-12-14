@@ -1,0 +1,27 @@
+---
+// Wraps any content (a number, or the word "src") in a receipt.
+// Without JavaScript it is a plain link to the file with a small "src"
+// superscript. <receipt-num> upgrades it to a button that opens a
+// thermal-paper popover. In print it becomes a numbered footnote.
+import type { Receipt } from '../data/types';
+
+interface Props {
+  receipt: Receipt;
+  class?: string;
+  /** Hide the no-JS "src" superscript (when the content already says "src"). */
+  bare?: boolean;
+}
+
+const { receipt, class: cls, bare = false } = Astro.props;
+const label = [receipt.repo, receipt.path, receipt.note].filter(Boolean).join(' · ');
+---
+
+<receipt-num
+  class:list={['rnum', cls]}
+  data-repo={receipt.repo}
+  data-path={receipt.path}
+  data-note={receipt.note}
+  ><a class="rnum__link" href={receipt.url} title={`Source: ${label}`}
+    ><slot />{!bare && <sup class="rnum__src" data-nojs-only>src</sup>}</a
+  ><sup class="fn-ref" data-fn={receipt.url} data-fn-label={label}></sup></receipt-num
+>

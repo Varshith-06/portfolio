@@ -1,0 +1,46 @@
+---
+// The frame every figure sits in: graph paper, a FIG. caption, a receipt
+// for its data, and on cards a link to the full figure.
+import Receipt from '../Receipt.astro';
+import Icon from '../Icon.astro';
+import type { Receipt as R } from '../../data/types';
+
+interface Props {
+  n: number | string;
+  caption: string;
+  size: 'card' | 'full';
+  receipt?: R;
+  /** Link to the full figure (cards only). */
+  href?: string;
+  id?: string;
+}
+const { n, caption, size, receipt, href, id } = Astro.props;
+---
+
+<figure class:list={['fig', `fig--${size}`]} id={id} data-fig>
+  <div class="fig__plot graph-paper">
+    <slot />
+  </div>
+  <figcaption class="figcap fig__cap">
+    <span class="fig__label">
+      <b>FIG. {n}</b> — {caption}
+      {
+        receipt && (
+          <span class="fig__data">
+            {' · '}
+            <Receipt receipt={receipt} bare class="rnum--tag">
+              data
+            </Receipt>
+          </span>
+        )
+      }
+    </span>
+    {
+      size === 'card' && href && (
+        <a class="fig__more" href={href}>
+          Full figure <Icon name="arrow-e" size="0.9em" />
+        </a>
+      )
+    }
+  </figcaption>
+</figure>
