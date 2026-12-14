@@ -1,0 +1,157 @@
+// <receipt-num>: a number with a receipt. Without JS it is a link to the
+// file. With JS the link becomes a button that opens a small popover,
+// styled like a thermal-paper receipt:
+//
+//   RECEIPT
+//   Vinu · results/wer.csv
+//   row: lora-4k · test_fleurs · norm_te
+//   open on GitHub ↗
+//
+// Opens on hover (fine pointers), keyboard focus or tap. Closes on Esc,
+// outside click or blur. The popover sits right after its button in the
+// DOM, so Tab moves from the button into its link; it is positioned fixed
+// so scroll containers never clip it.
+
+let open: ReceiptNum | null = null;
+let uid = 0;
+
+const hoverable = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+const ARROW =
+  '<svg width="0.85em" height="0.85em" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
+
+class ReceiptNum extends HTMLElement {
+  private btn: HTMLButtonElement | null = null;
+  private pop: HTMLElement | null = null;
+  private href = '';
+  private hoverTimer = 0;
+  private pinned = false;
+
+  connectedCallback(): void {
+    if (this.btn) return;
+    const link = this.querySelector<HTMLAnchorElement>(':scope > a.rnum__link');
+    if (!link) return;
+    this.href = link.href;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rnum__btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.id = `rnum-${++uid}`;
+    // Keep the content (and any count-up target) but drop the no-JS "src" mark.
+    link.querySelectorAll('[data-nojs-only]').forEach((n) => n.remove());
+    while (link.firstChild) btn.appendChild(link.firstChild);
+    const label = btn.textContent?.trim() ?? '';
+    btn.setAttribute('aria-label', `${label}: show source`);
+    link.replaceWith(btn);
+    this.btn = btn;
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (this.pop && this.pinned) this.close(false);
+      else {
+        this.pinned = true;
+        this.show();
+      }
+    });
+    btn.addEventListener('focus', () => {
+      if (btn.matches(':focus-visible')) this.show();
+    });
+    this.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (!next || !this.contains(next)) this.close(false);
+    });
+    this.addEventListener('mouseenter', () => {
+      if (!hoverable()) return;
+      clearTimeout(this.hoverTimer);
+      this.hoverTimer = window.setTimeout(() => this.show(), 120);
+    });
+    this.addEventListener('mouseleave', () => {
+      if (!hoverable()) return;
+      clearTimeout(this.hoverTimer);
+      if (!this.pinned) this.hoverTimer = window.setTimeout(() => this.close(false), 180);
+    });
+  }
+
+  disconnectedCallback(): void {
+    if (open === this) this.close(false);
+  }
+
+  show(): void {
+    if (!this.btn) return;
+    if (open && open !== this) open.close(false);
+    if (!this.pop) {
+      const pop = document.createElement('span');
+      pop.className = 'receipt';
+      pop.id = `${this.btn.id}-pop`;
+      pop.setAttribute('role', 'note');
+      const repo = this.dataset.repo ?? '';
+      const path = this.dataset.path ?? '';
+      const note = this.dataset.note;
+      pop.innerHTML = `<span class="receipt__head" aria-hidden="true"><span>RECEIPT</span><span>✓</span></span>
+        <span class="receipt__src"></span>
+        ${note ? '<span class="receipt__note"></span>' : ''}
+        <a class="receipt__open" target="_blank" rel="noopener">open on GitHub ${ARROW}</a>`;
+      (pop.querySelector('.receipt__src') as HTMLElement).textContent = `${repo} · ${path}`;
+      if (note) (pop.querySelector('.receipt__note') as HTMLElement).textContent = note;
+      const a = pop.querySelector('a') as HTMLAnchorElement;
+      a.href = this.href;
+      a.setAttribute('aria-label', `Open ${repo}/${path} on GitHub (new tab)`);
+      this.btn.after(pop);
+      this.btn.setAttribute('aria-controls', pop.id);
+      this.btn.setAttribute('aria-describedby', pop.id);
+      this.pop = pop;
+      pop.addEventListener('mouseenter', () => clearTimeout(this.hoverTimer));
+    }
+    this.btn.setAttribute('aria-expanded', 'true');
+    open = this;
+    this.place();
+  }
+
+  close(returnFocus: boolean): void {
+    clearTimeout(this.hoverTimer);
+    this.pinned = false;
+    if (this.pop) {
+      this.pop.remove();
+      this.pop = null;
+    }
+    if (this.btn) {
+      this.btn.setAttribute('aria-expanded', 'false');
+      this.btn.removeAttribute('aria-controls');
+      this.btn.removeAttribute('aria-describedby');
+      if (returnFocus) this.btn.focus();
+    }
+    if (open === this) open = null;
+  }
+
+  place(): void {
+    if (!this.btn || !this.pop) return;
+    const r = this.btn.getBoundingClientRect();
+    const p = this.pop.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const gap = 6;
+    const left = Math.min(Math.max(8, r.left), vw - p.width - 8);
+    const below = r.bottom + gap + p.height <= vh - 8 || r.top < p.height + gap + 8;
+    const top = below ? r.bottom + gap : r.top - gap - p.height;
+    this.pop.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+}
+
+export function defineReceipts(): void {
+  if (customElements.get('receipt-num')) return;
+  customElements.define('receipt-num', ReceiptNum);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open) {
+      const inside = open.contains(document.activeElement);
+      open.close(inside || open.matches(':focus-within'));
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (open && !open.contains(e.target as Node)) open.close(false);
+  });
+  const reflow = () => open?.place();
+  window.addEventListener('scroll', reflow, { passive: true });
+  window.addEventListener('resize', reflow);
+  document.addEventListener('astro:before-swap', () => open?.close(false));
+}

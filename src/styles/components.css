@@ -152,6 +152,16 @@ receipt-num {
   letter-spacing: 0.22em;
 }
 
+.receipt__src,
+.receipt__note,
+.receipt__head {
+  display: block;
+}
+
+.receipt__head {
+  display: flex;
+}
+
 .receipt__src {
   overflow-wrap: anywhere;
   color: var(--ink);
