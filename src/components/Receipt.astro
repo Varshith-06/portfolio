@@ -1,8 +1,11 @@
 ---
 // Wraps any content (a number, or the word "src") in a receipt.
-// Without JavaScript it is a plain link to the file with a small "src"
-// superscript. <receipt-num> upgrades it to a button that opens a
-// thermal-paper popover. In print it becomes a numbered footnote.
+// Both forms are rendered on the server, and the `js` class (set in <head>
+// before first paint) picks one, so nothing is rewritten after paint:
+//  - without JavaScript: a plain link to the file, with a small "src" mark;
+//  - with JavaScript: a button that <receipt-num> wires to a popover
+//    styled like a thermal-paper receipt.
+// In print it becomes a numbered footnote.
 import type { Receipt } from '../data/types';
 
 interface Props {
@@ -14,6 +17,14 @@ interface Props {
 
 const { receipt, class: cls, bare = false } = Astro.props;
 const label = [receipt.repo, receipt.path, receipt.note].filter(Boolean).join(' · ');
+const inner = await Astro.slots.render('default');
+const text = inner
+  .replace(/<[^>]+>/g, '')
+  .replace(/&amp;/g, '&')
+  .replace(/&#39;/g, "'")
+  .replace(/&quot;/g, '"')
+  .replace(/\s+/g, ' ')
+  .trim();
 ---
 
 <receipt-num
@@ -21,7 +32,10 @@ const label = [receipt.repo, receipt.path, receipt.note].filter(Boolean).join(' 
   data-repo={receipt.repo}
   data-path={receipt.path}
   data-note={receipt.note}
-  ><a class="rnum__link" href={receipt.url} title={`Source: ${label}`}
-    ><slot />{!bare && <sup class="rnum__src" data-nojs-only>src</sup>}</a
+  data-href={receipt.url}
+  ><a class="rnum__link" href={receipt.url} title={`Source: ${label}`} data-nojs-only
+    ><Fragment set:html={inner} />{!bare && <sup class="rnum__src">src</sup>}</a
+  ><button type="button" class="rnum__btn" aria-expanded="false" aria-label={`${text}: show source`} data-js-only
+    ><Fragment set:html={inner} /></button
   ><sup class="fn-ref" data-fn={receipt.url} data-fn-label={label}></sup></receipt-num
 >

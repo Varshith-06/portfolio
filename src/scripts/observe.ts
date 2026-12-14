@@ -6,10 +6,22 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 const NUM = /^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)([^0-9]*)$/;
 
-function countUp(el: HTMLElement): void {
-  const text = el.textContent ?? '';
-  const m = NUM.exec(text.trim());
-  if (!m) return;
+type Count = { el: HTMLElement; text: string; m: RegExpExecArray };
+
+/** Count up a batch: read every width first, then write, so the batch
+ *  costs one layout rather than one per number. */
+function countUp(els: HTMLElement[]): void {
+  const jobs: Count[] = [];
+  for (const el of els) {
+    const text = el.textContent ?? '';
+    const m = NUM.exec(text.trim());
+    if (m) jobs.push({ el, text, m });
+  }
+  const widths = jobs.map((j) => j.el.getBoundingClientRect().width);
+  jobs.forEach((j, i) => run(j, widths[i]!));
+}
+
+function run({ el, text, m }: Count, width: number): void {
   const [, pre = '', digits = '', post = ''] = m;
   const target = Number(digits.replace(/,/g, ''));
   if (!Number.isFinite(target) || target === 0) return;
@@ -22,7 +34,7 @@ function countUp(el: HTMLElement): void {
       useGrouping: commas,
     });
   // Hold the final width so nothing around the number moves.
-  el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+  el.style.minWidth = `${width}px`;
   const start = performance.now();
   const dur = 400;
   const tick = (now: number) => {
@@ -40,10 +52,6 @@ function countUp(el: HTMLElement): void {
 
 let io: IntersectionObserver | null = null;
 
-function onEnter(el: Element): void {
-  el.setAttribute('data-inview', '');
-  if (el instanceof HTMLElement && el.hasAttribute('data-count') && !reduced()) countUp(el);
-}
 
 export function initObserve(): void {
   io?.disconnect();
@@ -54,11 +62,14 @@ export function initObserve(): void {
   }
   io = new IntersectionObserver(
     (entries) => {
+      const counts: HTMLElement[] = [];
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         io?.unobserve(e.target);
-        onEnter(e.target);
+        if (e.target instanceof HTMLElement && e.target.hasAttribute('data-count')) counts.push(e.target);
       }
+      if (counts.length) countUp(counts);
+      for (const e of entries) if (e.isIntersecting) e.target.setAttribute('data-inview', '');
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.15 },
   );
@@ -69,14 +80,9 @@ export function initObserve(): void {
 let headerIo: IntersectionObserver | null = null;
 export function initHeader(): void {
   headerIo?.disconnect();
-  let sentinel = document.getElementById('top-sentinel');
-  if (!sentinel) {
-    sentinel = document.createElement('div');
-    sentinel.id = 'top-sentinel';
-    sentinel.setAttribute('aria-hidden', 'true');
-    sentinel.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none;';
-    document.body.prepend(sentinel);
-  }
+  // Rendered in Base.astro and styled in base.css.
+  const sentinel = document.getElementById('top-sentinel');
+  if (!sentinel) return;
   headerIo = new IntersectionObserver(([e]) => {
     document.documentElement.classList.toggle('is-scrolled', !e!.isIntersecting);
   });

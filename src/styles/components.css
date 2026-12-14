@@ -89,6 +89,22 @@ receipt-num {
   text-decoration-style: solid;
 }
 
+/* Number values are inline-blocks (so count-ups can hold their width), and
+   an underline does not reach into an inline-block: draw it on the value. */
+.rnum__link .num__value,
+.rnum__btn .num__value {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.rnum__btn:hover .num__value,
+.rnum__btn[aria-expanded='true'] .num__value {
+  text-decoration-style: solid;
+}
+
 .rnum__src {
   margin-left: 0.12em;
   font-family: var(--font-mono);

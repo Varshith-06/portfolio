@@ -26,23 +26,15 @@ class ReceiptNum extends HTMLElement {
   private href = '';
   private hoverTimer = 0;
   private pinned = false;
+  private closing = false;
 
   connectedCallback(): void {
     if (this.btn) return;
-    const link = this.querySelector<HTMLAnchorElement>(':scope > a.rnum__link');
-    if (!link) return;
-    this.href = link.href;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'rnum__btn';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.id = `rnum-${++uid}`;
-    // Keep the content (and any count-up target) but drop the no-JS "src" mark.
-    link.querySelectorAll('[data-nojs-only]').forEach((n) => n.remove());
-    while (link.firstChild) btn.appendChild(link.firstChild);
-    const label = btn.textContent?.trim() ?? '';
-    btn.setAttribute('aria-label', `${label}: show source`);
-    link.replaceWith(btn);
+    // The button is rendered on the server (hidden without JS), so wiring it
+    // up changes nothing on the page and costs no layout.
+    const btn = this.querySelector<HTMLButtonElement>(':scope > button.rnum__btn');
+    if (!btn) return;
+    this.href = this.dataset.href ?? '';
     this.btn = btn;
 
     btn.addEventListener('click', (e) => {
@@ -54,9 +46,10 @@ class ReceiptNum extends HTMLElement {
       }
     });
     btn.addEventListener('focus', () => {
-      if (btn.matches(':focus-visible')) this.show();
+      if (!this.closing && btn.matches(':focus-visible')) this.show();
     });
     this.addEventListener('focusout', (e) => {
+      if (this.closing) return;
       const next = e.relatedTarget as Node | null;
       if (!next || !this.contains(next)) this.close(false);
     });
@@ -82,7 +75,7 @@ class ReceiptNum extends HTMLElement {
     if (!this.pop) {
       const pop = document.createElement('span');
       pop.className = 'receipt';
-      pop.id = `${this.btn.id}-pop`;
+      pop.id = `receipt-pop-${++uid}`;
       pop.setAttribute('role', 'note');
       const repo = this.dataset.repo ?? '';
       const path = this.dataset.path ?? '';
@@ -108,19 +101,27 @@ class ReceiptNum extends HTMLElement {
   }
 
   close(returnFocus: boolean): void {
-    clearTimeout(this.hoverTimer);
-    this.pinned = false;
-    if (this.pop) {
-      this.pop.remove();
+    // Re-entrant safe: removing a focused popover link fires focusout, which
+    // would call close() again mid-removal. Focus moves back to the number
+    // before the popover goes, so nothing is left focused inside it.
+    if (this.closing) return;
+    this.closing = true;
+    try {
+      clearTimeout(this.hoverTimer);
+      this.pinned = false;
+      const pop = this.pop;
       this.pop = null;
+      if (open === this) open = null;
+      if (this.btn) {
+        this.btn.setAttribute('aria-expanded', 'false');
+        this.btn.removeAttribute('aria-controls');
+        this.btn.removeAttribute('aria-describedby');
+        if (returnFocus) this.btn.focus();
+      }
+      pop?.remove();
+    } finally {
+      this.closing = false;
     }
-    if (this.btn) {
-      this.btn.setAttribute('aria-expanded', 'false');
-      this.btn.removeAttribute('aria-controls');
-      this.btn.removeAttribute('aria-describedby');
-      if (returnFocus) this.btn.focus();
-    }
-    if (open === this) open = null;
   }
 
   place(): void {

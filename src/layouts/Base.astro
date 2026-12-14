@@ -13,6 +13,8 @@ import '../styles/figures.css';
 import '../styles/print.css';
 import serif400 from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import mono500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -66,6 +68,8 @@ const ogImage = new URL(url('/og.png'), Astro.site).href;
 
     <link rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mono400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mono500} as="font" type="font/woff2" crossorigin />
 
     <!-- Set the theme before first paint, so there is no flash. -->
     <script is:inline>
@@ -93,9 +97,15 @@ const ogImage = new URL(url('/og.png'), Astro.site).href;
         } catch (e) {}
       })();
     </script>
+    <!-- Before the router: its start-up forces the first layout, so the
+         custom elements upgrade their markup before it, not after paint. -->
+    <script>
+      import '../scripts/client';
+    </script>
     <ClientRouter />
   </head>
   <body>
+    <div id="top-sentinel" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header lens={lens} />
     <main id="main" tabindex="-1">
@@ -106,8 +116,5 @@ const ogImage = new URL(url('/og.png'), Astro.site).href;
       <h2 class="label">Receipts · files in github.com/Varshith-06, main branch</h2>
       <ol class="fn-list" data-fn-list></ol>
     </section>
-    <script>
-      import '../scripts/client';
-    </script>
   </body>
 </html>

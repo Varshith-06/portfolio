@@ -493,7 +493,9 @@
   }
 
   .rnum__btn,
-  .rnum__link {
+  .rnum__link,
+  .rnum__btn .num__value,
+  .rnum__link .num__value {
     text-decoration: none !important;
   }
 

@@ -32,8 +32,8 @@ class ThemeToggle extends HTMLElement {
     const btn = this.querySelector('button');
     if (!btn || btn.dataset.ready) return;
     btn.dataset.ready = '1';
-    btn.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark'));
-    btn.setAttribute('aria-label', 'Night mode');
+    const dark = String(document.documentElement.getAttribute('data-theme') === 'dark');
+    if (btn.getAttribute('aria-pressed') !== dark) btn.setAttribute('aria-pressed', dark);
     btn.addEventListener('click', () => {
       const next: Theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       try {
@@ -113,12 +113,10 @@ class FigTabs extends HTMLElement {
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
       }
+      // Panels show by data-state in CSS (figures.css).
       this.dataset.state = tab.dataset.tab ?? '';
-      for (const p of this.querySelectorAll<HTMLElement>('[role="tabpanel"]')) p.hidden = p.dataset.panel !== tab.dataset.tab;
       if (focus) tab.focus();
     };
-    const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
-    if (current) select(current, false);
     for (const t of tabs) t.addEventListener('click', () => select(t, false));
     this.addEventListener('keydown', (e) => {
       const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -142,7 +140,6 @@ class CopyBibtex extends HTMLElement {
     const btn = this.querySelector<HTMLButtonElement>('.bib__btn');
     if (!btn || btn.dataset.ready) return;
     btn.dataset.ready = '1';
-    btn.textContent = 'Copy BibTeX';
     const status = this.querySelector<HTMLElement>('.bib__status');
     const code = this.querySelector('code');
     let timer = 0;

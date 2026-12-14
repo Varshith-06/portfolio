@@ -459,6 +459,16 @@ hr {
   top: 0.5rem;
 }
 
+/* Watched by the header: once it scrolls out, the header gets its hairline. */
+#top-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+}
+
 /* Elements that only make sense with JavaScript start hidden, and
    elements that only make sense without it hide once it runs. */
 html:not(.js) [data-js-only] {
