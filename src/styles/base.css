@@ -1,0 +1,500 @@
+/* Base: reset, type, layout primitives and shared motifs. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: var(--leading);
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+img,
+svg,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+figure,
+blockquote,
+pre {
+  margin: 0;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--signal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+code {
+  background: color-mix(in srgb, var(--rule) 45%, transparent);
+  padding: 0.08em 0.3em;
+  border-radius: 2px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem 1.125rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  line-height: 1.5;
+  font-size: 0.82rem;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0;
+}
+
+/* ---------- Type roles ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.04;
+}
+
+.display em,
+.display i {
+  font-style: italic;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--ink-2);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--size-small);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  margin-top: 2.5rem;
+}
+
+.prose h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* A notebook page: a ~200px margin column for the section label and
+   marginal notes, then the content. Stacks on small screens. */
+.sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+  border-top: 1px solid var(--rule);
+}
+
+.sec__margin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sec__note {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+.sec__title {
+  font-size: var(--size-section);
+  margin-bottom: 0.5rem;
+}
+
+.sec__intro {
+  max-width: 60ch;
+  color: var(--ink-2);
+  margin-bottom: 2rem;
+}
+
+.sec__body {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .sec {
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+  }
+
+  .sec__margin {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+  }
+}
+
+/* ---------- Motifs ---------- */
+
+/* Graph paper: a faint 8px grid, only behind readouts and inside figures. */
+.graph-paper {
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--rule) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--rule) 40%, transparent) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* A raised surface: hairline border and a 1px offset, no blur. */
+.raised {
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  box-shadow: 1px 1px 0 var(--rule);
+}
+
+/* Figure caption, like a paper: "FIG. 2 — ..." */
+.figcap {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.figcap b {
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: var(--tracking-label);
+}
+
+/* Status and stack tags */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.35em 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.chip--ok {
+  color: var(--ok);
+}
+
+.chip--signal {
+  color: var(--signal);
+}
+
+.chip--pen {
+  color: var(--pen);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+/* Buttons and link rows */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--primary:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 24px;
+}
+
+/* Before -> after numerals */
+.ba {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ba__before {
+  color: var(--ink-2);
+}
+
+.ba__arrow {
+  align-self: center;
+  color: var(--ink-2);
+  width: 0.9em;
+  height: 0.9em;
+  flex: none;
+}
+
+.ba__after {
+  color: var(--ink);
+}
+
+/* The red pen: a 2px --pen strike that draws left to right once. */
+.struck {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.struck::after {
+  content: '';
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  top: 52%;
+  height: 2px;
+  background: var(--pen);
+  transform-origin: left center;
+}
+
+.js [data-strike]:not([data-inview]) .struck::after {
+  transform: scaleX(0);
+}
+
+.js [data-strike][data-inview] .struck::after {
+  transition: transform var(--t-strike) var(--ease-out);
+  transform: scaleX(1);
+}
+
+/* Screen-reader only */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Elements that only make sense with JavaScript start hidden, and
+   elements that only make sense without it hide once it runs. */
+html:not(.js) [data-js-only] {
+  display: none !important;
+}
+
+.js [data-nojs-only] {
+  display: none !important;
+}
+
+/* Print-only pieces are hidden on screen. */
+.print-only,
+.fn-ref,
+.print-footnotes {
+  display: none;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
