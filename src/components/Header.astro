@@ -14,7 +14,7 @@ const { onHome = false } = Astro.props;
 
 // Section links, in page order. On the home page they scroll in place
 // (smoothly, see base.css); elsewhere they go to the home page section.
-const inNav = new Set(['papers', 'work', 'corrections', 'experience', 'now']);
+const inNav = new Set(['papers', 'work', 'experience', 'now']);
 const nav = home.sections.filter((id) => inNav.has(id)).map((id) => ({ id, label: sectionMeta[id].label }));
 const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
 ---

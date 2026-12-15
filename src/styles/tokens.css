@@ -7,7 +7,7 @@
   --ink-2:   #5C5A55;  /* muted text, captions */
   --rule:    #D9D3C5;  /* hairlines, grid */
   --signal:  #1D4ED8;  /* data marks, links, focus ring */
-  --pen:     #C2410C;  /* corrections, struck numbers, caveats */
+  --pen:     #C2410C;  /* red notes and caveats */
   --ok:      #147A3A;  /* after-values, passes (4.76:1 on paper) */
 
   /* Figures: repo charts are matplotlib PNGs on white. */
@@ -71,5 +71,4 @@
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-count: 400ms;
-  --t-strike: 300ms;
 }

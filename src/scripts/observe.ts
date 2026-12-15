@@ -55,7 +55,7 @@ let io: IntersectionObserver | null = null;
 
 export function initObserve(): void {
   io?.disconnect();
-  const targets = document.querySelectorAll('[data-fig], [data-strike], [data-count]');
+  const targets = document.querySelectorAll('[data-fig], [data-count]');
   if (reduced() || !('IntersectionObserver' in window)) {
     targets.forEach((el) => el.setAttribute('data-inview', ''));
     return;

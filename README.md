@@ -2,7 +2,7 @@
 
 A datasheet with receipts. Every number on the site links to the file it came
 from in one of my repos. One page, research first: papers, then the six
-projects (research ones first), then corrections, experience and the rest.
+projects (research ones first), then experience and the rest.
 
 Live: https://varshith-06.github.io/portfolio/
 

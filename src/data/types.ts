@@ -13,7 +13,7 @@ export type Metric = {
   source?: 'from resume';
 };
 
-export type SectionId = 'work' | 'corrections' | 'papers' | 'experience' | 'more' | 'now' | 'honors';
+export type SectionId = 'work' | 'papers' | 'experience' | 'more' | 'now' | 'honors';
 
 export type ProjectId =
   | 'bluffhouse'
@@ -58,15 +58,6 @@ export type Project = {
   links: Link[];
 };
 
-export type Correction = {
-  project: string;
-  projectHref: string;
-  struck: string;
-  correct: string;
-  why: string;
-  receipt: Receipt;
-};
-
 export type Paper = {
   id: string;
   title: string;
@@ -99,6 +90,8 @@ export type MoreWorkRow = {
   receipt?: Receipt;
   /** Rows whose repo is private: the result comes from the resume. */
   source?: 'from resume';
+  /** A number or method I had to correct, shown in red under the result. */
+  note?: string;
   stack: string;
   repo: string;
   links: Link[];

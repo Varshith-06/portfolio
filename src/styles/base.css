@@ -244,12 +244,6 @@ hr {
   margin-bottom: 0.5rem;
 }
 
-.sec__intro {
-  max-width: 60ch;
-  color: var(--ink-2);
-  margin-bottom: 2rem;
-}
-
 .sec__body {
   min-width: 0;
 }
@@ -418,30 +412,6 @@ hr {
 
 .ba__after {
   color: var(--ink);
-}
-
-/* The red pen: a 2px --pen strike that draws left to right once. A
-   background line (not text-decoration) so it can animate and still cover
-   every line of a phrase that wraps. */
-.struck {
-  color: var(--ink-2);
-  text-decoration: none;
-  background-image: linear-gradient(var(--pen), var(--pen));
-  background-repeat: no-repeat;
-  background-position: 0 58%;
-  background-size: 100% 2px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-strike]:not([data-inview]) .struck {
-    background-size: 0% 2px;
-  }
-
-  .js [data-strike][data-inview] .struck {
-    transition: background-size var(--t-strike) var(--ease-out);
-  }
 }
 
 /* Screen-reader only */

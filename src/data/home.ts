@@ -6,7 +6,7 @@ import { R } from './receipts';
 // before engineering ones, and each card lists research numbers first.
 
 export const home: { sections: SectionId[]; projects: ProjectId[]; readouts: ReadoutId[] } = {
-  sections: ['papers', 'work', 'corrections', 'experience', 'more', 'now', 'honors'],
+  sections: ['papers', 'work', 'experience', 'more', 'now', 'honors'],
   projects: ['bluffhouse', 'waybill', 'vanishing-window', 'vinu', 'terracast', 'gpu-kernels'],
   readouts: ['wer', 'speak', 'calls', 'gflops'],
 };
@@ -15,12 +15,7 @@ export const sectionMeta: Record<SectionId, { label: string; title: string; note
   work: {
     label: 'Work',
     title: 'Selected work',
-    note: 'Six specimens. Click any underlined number to see the file it came from.',
-  },
-  corrections: {
-    label: 'Corrections',
-    title: "Numbers I didn't believe",
-    note: 'The red pen is a feature.',
+    note: "Six specimens. Red notes are numbers I didn't believe at first, and what they turned out to be. Click any underlined number to see the file it came from.",
   },
   papers: { label: 'Papers', title: 'Papers' },
   experience: { label: 'Experience', title: 'Experience' },

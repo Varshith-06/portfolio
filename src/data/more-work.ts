@@ -30,6 +30,7 @@ export const moreWork: MoreWorkRow[] = [
     what: "Pause an NBA broadcast and it draws the offense's best next action, scored in expected points",
     result: 'Right or defensible 86% of the time against 40% for the best simple rule; about 5× less regret; 100 tests',
     receipt: receipt('timeout', 'README.md'),
+    note: "Low reprojection error only proves a court calibration is self-consistent, so I also check that the court's scale is physically plausible.",
     stack: 'PyTorch, LightGBM, OpenCV, SportVU tracking',
     repo: 'timeout',
     // The S3 demo answered on 2026-12-14. It is served over plain HTTP.

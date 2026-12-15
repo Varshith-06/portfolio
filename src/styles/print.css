@@ -239,19 +239,13 @@
   /* Keep a section's label, title and first lines together without
      pushing whole sections to the next page. */
   .sec__margin,
-  .sec__title,
-  .sec__intro {
+  .sec__title {
     break-after: avoid-page;
     break-inside: avoid;
   }
 
   .sec__body {
     orphans: 3;
-  }
-
-  .sec__intro {
-    font-size: 8.4pt;
-    margin-bottom: 1.5mm;
   }
 
   /* Cards: two per row, compact, figures dropped. */
@@ -310,39 +304,11 @@
     margin: 0 !important;
   }
 
-  /* Corrections: the strike prints as a plain line-through. */
-  .corr {
-    padding-block: 1.2mm !important;
-    grid-template-columns: 6mm 1fr !important;
-    gap: 1.5mm !important;
-    break-inside: avoid;
-  }
-
-  .corr__vals {
-    font-size: 8.6pt !important;
-  }
-
-  /* Corrections and more work: two columns to save paper. */
-  .corrs,
+  /* More work: two columns to save paper. */
   .mw__list {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
     column-gap: 6mm;
-  }
-
-  .corr__vals {
-    display: block;
-  }
-
-  .struck {
-    background: none !important;
-    text-decoration: line-through 1.5px var(--pen) !important;
-  }
-
-  .corr__why,
-  .corr__meta {
-    font-size: 7.8pt !important;
-    margin-top: 0.4mm !important;
   }
 
   /* Papers, ledger, more work, process table, honors. */
@@ -415,6 +381,14 @@
   .mw__result {
     grid-area: result;
     font-size: 7.6pt !important;
+  }
+
+  .mw__note {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 7.4pt !important;
+    padding-left: 1.5mm !important;
+    margin-top: 0.3mm !important;
   }
 
   .mw__stack,

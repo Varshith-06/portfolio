@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
 import Section from './Section.astro';
 import ProjectCard from './ProjectCard.astro';
-import Correction from './Correction.astro';
 import PaperEntry from './PaperEntry.astro';
 import Ledger from './Ledger.astro';
 import MoreWorkTable from './MoreWorkTable.astro';
@@ -12,7 +11,6 @@ import ProcessTable from './ProcessTable.astro';
 import Toolbox from './Toolbox.astro';
 import { home, sectionMeta } from '../data/home';
 import { projects } from '../data/projects';
-import { corrections, correctionsIntro } from '../data/corrections';
 import { papers } from '../data/papers';
 import { chosenHeroLine, site } from '../data/site';
 ---
@@ -32,16 +30,6 @@ import { chosenHeroLine, site } from '../data/site';
                   <ProjectCard p={projects[pid]} fig={k + 1} />
                 ))}
               </div>
-            )}
-            {id === 'corrections' && (
-              <>
-                <p class="sec__intro">{correctionsIntro}</p>
-                <ol class="corrs" role="list">
-                  {corrections.map((c, k) => (
-                    <Correction c={c} i={k} />
-                  ))}
-                </ol>
-              </>
             )}
             {id === 'papers' && (
               <ol class="papers" role="list">

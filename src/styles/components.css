@@ -318,68 +318,6 @@ receipt-num {
   border-top: 1px solid var(--rule);
 }
 
-/* Corrections */
-
-.corrs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--rule);
-}
-
-.corr {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding-block: 1.25rem;
-  border-top: 1px solid var(--rule);
-}
-
-.corr__n {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--ink-2);
-  padding-top: 0.3rem;
-}
-
-.corr__vals {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.6rem;
-  font-family: var(--font-mono);
-  font-size: clamp(1rem, 1.7vw, 1.2rem);
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.corr__vals--long {
-  font-size: clamp(0.92rem, 1.4vw, 1rem);
-}
-
-.corr__arrow {
-  width: 0.9em;
-  height: 0.9em;
-  color: var(--ink-2);
-}
-
-.corr__right {
-  text-decoration: none;
-  color: var(--ok);
-}
-
-.corr__why {
-  max-width: 66ch;
-  margin-top: 0.45rem;
-  font-size: 0.97rem;
-}
-
-.corr__meta {
-  margin-top: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-}
-
 /* Papers */
 
 .papers {
@@ -615,6 +553,12 @@ receipt-num {
   .mw__links {
     grid-area: links;
   }
+
+  /* Only rows with a note get the third line. */
+  .mw__note {
+    grid-column: 2;
+    grid-row: 3;
+  }
 }
 
 /* Results with no public source (a private repo) say so instead of "src". */
@@ -650,6 +594,17 @@ receipt-num {
 .mw__result {
   font-size: 0.9rem;
   color: var(--ink-2);
+}
+
+/* A correction, in the same red as the card notes. */
+.mw__note {
+  max-width: 66ch;
+  margin-top: 0.2rem;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--pen);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--pen);
 }
 
 .mw__stack {

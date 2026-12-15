@@ -43,7 +43,7 @@ export const projects: Record<ProjectId, Project> = {
     },
     note: {
       kind: 'catch',
-      text: '27.7% of replies logged as silence were parse faults.',
+      text: '27.7% of replies logged as silence were parse faults. Counted apart, models still took 0 of 1,725 chances to speak.',
       receipt: R.bluffPaper,
     },
     figure: 'bluffhouse',
