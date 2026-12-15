@@ -56,8 +56,8 @@ placeholders until they are decided.
 - [ ] Add any left-out projects back to More work? — `src/data/more-work.ts`
 - [ ] Other profiles (Scholar, ORCID, X)? Only email, GitHub and LinkedIn are linked now.
 
-After the first deploy: add the site link to the GitHub profile README and to
-LinkedIn and the resume header.
+After the first deploy: add the site link to LinkedIn and the resume header.
+(The GitHub profile README already links it.)
 
 ## Privacy
 
