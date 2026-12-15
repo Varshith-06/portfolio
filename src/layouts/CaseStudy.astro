@@ -7,7 +7,8 @@ import Icon from '../components/Icon.astro';
 import Num from '../components/Num.astro';
 import ProjectFigure from '../components/figures/ProjectFigure.astro';
 import { caseStudies, projectHref } from '../data/projects';
-import type { Metric, Project } from '../data/types';
+import { allMetrics } from '../data/home';
+import type { Project } from '../data/types';
 import { printUrl, url } from '../lib/url';
 
 interface Props {
@@ -26,15 +27,12 @@ const statusClass: Record<string, string> = {
   'Under review': 'chip--signal',
   Preliminary: 'chip--pen',
 };
-const sheet: { title: string; rows: Metric[] }[] = [
-  { title: 'Research', rows: p.metrics.research },
-  { title: 'Engineering', rows: p.metrics.engineering },
-];
+const numbers = allMetrics(p);
 ---
 
 <Base title={`${p.title} — Sai Varshith Paluru`} description={description} type="article">
   <div class="wrap cs" data-case-study={p.id}>
-    <a class="cs__back" href={url('/#work')} data-back={p.id}>
+    <a class="cs__back" href={url(`/#${p.id}`)}>
       <Icon name="arrow-w" size="0.9em" /> Back to work
     </a>
 
@@ -88,21 +86,15 @@ const sheet: { title: string; rows: Metric[] }[] = [
         <section id="summary" class="cs__summary" aria-label="Summary">
           <p class="cs__lede">{summary}</p>
           <div class="cs__sheet graph-paper">
-            {
-              sheet.map((col) => (
-                <div class="cs__sheet-col">
-                  <p class="label">{col.title}</p>
-                  <ul role="list">
-                    {col.rows.map((m) => (
-                      <li class="metric">
-                        <Num value={m.value} before={m.before} unit={m.unit} receipt={m.receipt} source={m.source} size="md" count />
-                        <span class="metric__label">{m.label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
-            }
+            <p class="label">Key numbers</p>
+            <ul role="list">
+              {numbers.map((m) => (
+                <li class="metric">
+                  <Num value={m.value} before={m.before} unit={m.unit} receipt={m.receipt} source={m.source} size="md" count />
+                  <span class="metric__label">{m.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -276,30 +268,31 @@ const sheet: { title: string; rows: Metric[] }[] = [
   }
 
   .cs__sheet {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem 2rem;
     margin-top: 1.75rem;
     padding: 1.1rem 1.25rem 0.6rem;
     border: 1px solid var(--rule);
   }
 
-  @media (min-width: 720px) {
-    .cs__sheet {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
+  /* One list, research numbers first, flowing into two columns. */
   .cs__sheet ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
     margin: 0.5rem 0 0;
     padding: 0;
     list-style: none;
   }
 
+  @media (min-width: 720px) {
+    .cs__sheet ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .cs__figure {
     margin-top: 2.5rem;
     max-width: 860px;
-    scroll-margin-top: calc(var(--header-h) + 1rem);
+    scroll-margin-top: 1rem;
   }
 
   .cs__body {

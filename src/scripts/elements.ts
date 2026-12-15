@@ -1,9 +1,8 @@
-// The small custom elements: lens switch, theme toggle, figure toggles and
-// tabs, the BibTeX copy button, the more-work filter, and the lazy replay
-// frame. Each upgrades markup that already works (or reads) without JS.
+// The small custom elements: theme toggle, figure toggles and tabs, the
+// BibTeX copy button, the more-work filter, and the lazy replay frame. Each
+// upgrades markup that already works (or reads) without JS.
 
 const KEY_THEME = 'theme';
-const KEY_LENS = 'lens-path';
 const THEME_COLOR = { light: '#F3F0E8', dark: '#0E1013' } as const;
 
 type Theme = keyof typeof THEME_COLOR;
@@ -22,49 +21,34 @@ const systemTheme = (): Theme => (window.matchMedia('(prefers-color-scheme: dark
 export function applyTheme(t: Theme): void {
   document.documentElement.setAttribute('data-theme', t);
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = THEME_COLOR[t]));
-  document.querySelectorAll('theme-toggle button').forEach((b) => b.setAttribute('aria-pressed', String(t === 'dark')));
+  document
+    .querySelectorAll<HTMLButtonElement>('theme-toggle [data-set-theme]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)));
 }
 
 /* ---------- theme ---------- */
 
+/** Day | Night. The highlight comes from CSS (data-theme); this keeps
+ *  aria-pressed in step and stores the choice. */
 class ThemeToggle extends HTMLElement {
   connectedCallback(): void {
-    const btn = this.querySelector('button');
-    if (!btn || btn.dataset.ready) return;
-    btn.dataset.ready = '1';
-    const dark = String(document.documentElement.getAttribute('data-theme') === 'dark');
-    if (btn.getAttribute('aria-pressed') !== dark) btn.setAttribute('aria-pressed', dark);
-    btn.addEventListener('click', () => {
-      const next: Theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (this.dataset.ready) return;
+    this.dataset.ready = '1';
+    const current = document.documentElement.getAttribute('data-theme');
+    for (const b of this.querySelectorAll<HTMLButtonElement>('[data-set-theme]')) {
+      const on = String(b.dataset.setTheme === current);
+      if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
+    }
+    this.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-set-theme]');
+      const next = btn?.dataset.setTheme;
+      if (next !== 'light' && next !== 'dark') return;
       try {
         localStorage.setItem(KEY_THEME, next);
       } catch {
         /* private mode: the choice lasts for this page only */
       }
       applyTheme(next);
-    });
-  }
-}
-
-/* ---------- lens switch ---------- */
-
-class LensSwitch extends HTMLElement {
-  connectedCallback(): void {
-    if (this.dataset.ready) return;
-    this.dataset.ready = '1';
-    // Arrow keys move between the three options, like a segmented control.
-    this.addEventListener('keydown', (e) => {
-      const opts = [...this.querySelectorAll<HTMLAnchorElement>('a.lens__opt')];
-      const i = opts.indexOf(document.activeElement as HTMLAnchorElement);
-      if (i < 0) return;
-      let j = -1;
-      if (e.key === 'ArrowRight') j = (i + 1) % opts.length;
-      else if (e.key === 'ArrowLeft') j = (i - 1 + opts.length) % opts.length;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = opts.length - 1;
-      if (j < 0) return;
-      e.preventDefault();
-      opts[j]!.focus();
     });
   }
 }
@@ -218,43 +202,9 @@ class LazyFrame extends HTMLElement {
   }
 }
 
-/* ---------- lens memory: "Back to work" returns to the lens you came from ---------- */
-
-export function rememberLens(): void {
-  const page = document.querySelector<HTMLElement>('[data-lens-page]');
-  if (page) {
-    try {
-      sessionStorage.setItem(KEY_LENS, location.pathname);
-    } catch {
-      /* ignore */
-    }
-    return;
-  }
-  const back = document.querySelector<HTMLAnchorElement>('a[data-back]');
-  if (!back) return;
-  let path: string | null = null;
-  try {
-    path = sessionStorage.getItem(KEY_LENS);
-  } catch {
-    /* ignore */
-  }
-  if (!path && document.referrer) {
-    const ref = new URL(document.referrer);
-    if (ref.origin === location.origin && !ref.pathname.includes('/work/')) path = ref.pathname;
-  }
-  if (!path) return;
-  back.href = `${path}#${back.dataset.back}`;
-  // The header's section links follow the same lens.
-  document.querySelectorAll<HTMLAnchorElement>('.hdr__nav a, .hdr__sheet a').forEach((a) => {
-    const hash = new URL(a.href).hash;
-    if (hash) a.href = `${path}${hash}`;
-  });
-}
-
 export function defineElements(): void {
   const defs: [string, CustomElementConstructor][] = [
     ['theme-toggle', ThemeToggle],
-    ['lens-switch', LensSwitch],
     ['fig-toggle', FigToggle],
     ['fig-tabs', FigTabs],
     ['copy-bibtex', CopyBibtex],

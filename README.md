@@ -1,7 +1,8 @@
 # Sai Varshith Paluru — portfolio
 
 A datasheet with receipts. Every number on the site links to the file it came
-from in one of my repos. Lens switch: Research · Both · Engineering.
+from in one of my repos. One page, research first: papers, then the six
+projects (research ones first), then corrections, experience and the rest.
 
 Live: https://varshith-06.github.io/portfolio/
 
@@ -32,6 +33,7 @@ delete the `BASE_PATH` line in `.github/workflows/pages.yml`, and run
 | What | Where |
 | --- | --- |
 | All words and numbers | `src/data/*.ts` |
+| Home page order (sections, cards, readouts) | `src/data/home.ts` |
 | Receipt URLs | `src/data/receipts.ts` |
 | Case studies | `src/content/work/*.mdx` |
 | Figures (hand-built SVG) | `src/components/figures/` |
@@ -49,7 +51,7 @@ placeholders until they are decided.
 - [ ] Terracast: exact project months — `src/data/projects.ts`
 - [ ] Terracast: OK to post the COMSNETS manuscript PDF before camera-ready? — `src/data/projects.ts`, `src/data/papers.ts`
 - [ ] Vinu: is the fine-tuned model on Hugging Face? — `src/data/projects.ts`
-- [ ] Entity matching: make the `amlc` repo public, or keep the card without a code link — `src/data/projects.ts`
+- [ ] Entity matching: make the `amlc` repo public, or keep its More work row without a link — `src/data/more-work.ts`
 - [ ] Timeout: move the demo to HTTPS, or drop the link — `src/data/more-work.ts`
 - [ ] Add any left-out projects back to More work? — `src/data/more-work.ts`
 - [ ] Other profiles (Scholar, ORCID, X)? Only email, GitHub and LinkedIn are linked now.

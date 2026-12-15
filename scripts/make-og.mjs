@@ -17,10 +17,9 @@ const out = fileURLToPath(new URL('../public/og.png', import.meta.url));
 // ---- data -----------------------------------------------------------------
 const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 const { site, chosenHeroLine } = await vite.ssrLoadModule('/src/data/site.ts');
-const { lenses, readouts } = await vite.ssrLoadModule('/src/data/lenses.ts');
+const { home, readouts } = await vite.ssrLoadModule('/src/data/home.ts');
 await vite.close();
 
-const home = Object.values(lenses).find((l) => l.path === '/');
 const cells = home.readouts.map((id) => readouts[id]);
 const host = (process.env.SITE_URL ?? 'https://varshith-06.github.io').replace(/^https?:\/\//, '').replace(/\/$/, '');
 const base = (process.env.BASE_PATH ?? '/portfolio').replace(/\/$/, '');

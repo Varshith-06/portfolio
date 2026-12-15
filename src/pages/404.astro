@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { lenses, lensOrder } from '../data/lenses';
 import { url } from '../lib/url';
 ---
 
@@ -11,15 +10,11 @@ import { url } from '../lib/url';
     <h1 class="display nf__title">No receipt for this page.</h1>
     <p class="nf__text">There is no file behind this address. Every number on this site links to its source; this one has none.</p>
     <ul class="links nf__links" role="list">
-      {
-        lensOrder.map((id) => (
-          <li>
-            <a href={url(lenses[id].path)}>
-              <Icon name="arrow-w" size="0.9em" /> {id === 'both' ? 'Home' : `${lenses[id].label} lens`}
-            </a>
-          </li>
-        ))
-      }
+      <li>
+        <a href={url('/')}>
+          <Icon name="arrow-w" size="0.9em" /> Home
+        </a>
+      </li>
     </ul>
   </div>
 </Base>

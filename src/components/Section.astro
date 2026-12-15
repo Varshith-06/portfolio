@@ -11,7 +11,7 @@ interface Props {
 const { id, n, label, title, note } = Astro.props;
 ---
 
-<section class="sec" id={id} aria-labelledby={`${id}-title`} transition:name={`sec-${id}`}>
+<section class="sec" id={id} aria-labelledby={`${id}-title`}>
   <div class="sec__margin">
     <p class="label">§{n} · {label}</p>
     {note && <p class="sec__note">{note}</p>}

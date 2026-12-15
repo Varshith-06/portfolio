@@ -13,7 +13,7 @@ const P: Record<string, Link> = {
   terracast: { label: 'Terracast', href: url('/work/terracast/') },
   timeout: { label: 'Timeout', href: repoUrl('timeout'), external: true },
   britannia: { label: 'Britannia', href: url('/#experience') },
-  entity: { label: 'Entity matching', href: url('/engineering/#entity-matching') },
+  entity: { label: 'Entity matching', href: url('/#mw-entity-matching') },
   gpu: { label: 'GPU kernels', href: url('/work/gpu-kernels/') },
   bluffhouse: { label: 'Bluffhouse', href: url('/work/bluffhouse/') },
   evalpro: { label: 'EvalPro', href: repoUrl('evalpro'), external: true },

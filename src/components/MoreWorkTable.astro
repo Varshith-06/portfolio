@@ -3,18 +3,9 @@
 // every row shows.
 import Icon from './Icon.astro';
 import Receipt from './Receipt.astro';
-import { chips, moreWork, vanishingWindowRow } from '../data/more-work';
-import type { Lens } from '../data/lenses';
-import type { MoreWorkRow } from '../data/types';
+import { chips, moreWork } from '../data/more-work';
 
-interface Props {
-  lens: Lens;
-}
-const { lens } = Astro.props;
-const rows: MoreWorkRow[] = [
-  ...(lens.moreWorkFirst.includes('vanishing-window') ? [vanishingWindowRow] : []),
-  ...moreWork,
-];
+const rows = moreWork;
 const present = new Set(rows.map((r) => r.chip));
 const shown = chips.filter((c) => c === 'All' || present.has(c));
 const counts = Object.fromEntries(shown.map((c) => [c, c === 'All' ? rows.length : rows.filter((r) => r.chip === c).length]));
@@ -34,11 +25,15 @@ const counts = Object.fromEntries(shown.map((c) => [c, c === 'All' ? rows.length
   <ul class="mw__list" role="list">
     {
       rows.map((r) => (
-        <li class="mw__row" data-chip={r.chip} transition:name={`mw-${r.id}`}>
+        <li class="mw__row" id={`mw-${r.id}`} data-chip={r.chip} transition:name={`mw-${r.id}`}>
           <div class="mw__name">
-            <a class="mw__title" href={r.links[0]!.href}>
-              {r.name}
-            </a>
+            {r.links[0] ? (
+              <a class="mw__title" href={r.links[0].href}>
+                {r.name}
+              </a>
+            ) : (
+              <span class="mw__title">{r.name}</span>
+            )}
             <span class="mw__area">{r.chip}</span>
           </div>
           <p class="mw__what">{r.what}</p>
@@ -52,9 +47,17 @@ const counts = Object.fromEntries(shown.map((c) => [c, c === 'All' ? rows.length
                 </Receipt>
               </>
             )}
+            {r.source === 'from resume' && (
+              <>
+                {' '}
+                <span class="mw__resume" title="From the resume: the repo is private">
+                  from resume
+                </span>
+              </>
+            )}
           </p>
           <p class="mw__stack">{r.stack}</p>
-          <ul class="links mw__links" role="list">
+          <ul class="links mw__links" role="list" hidden={r.links.length === 0}>
             {r.links.map((l) => (
               <li>
                 <a href={l.href}>

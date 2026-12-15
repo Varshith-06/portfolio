@@ -1,5 +1,5 @@
 ---
-// One home page, three lenses. Ordering and copy come from src/data/lenses.ts.
+// The home page. Section, card and readout order come from src/data/home.ts.
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
 import Section from './Section.astro';
@@ -10,33 +10,26 @@ import Ledger from './Ledger.astro';
 import MoreWorkTable from './MoreWorkTable.astro';
 import ProcessTable from './ProcessTable.astro';
 import Toolbox from './Toolbox.astro';
-import { lenses, sectionMeta } from '../data/lenses';
+import { home, sectionMeta } from '../data/home';
 import { projects } from '../data/projects';
 import { corrections, correctionsIntro } from '../data/corrections';
 import { papers } from '../data/papers';
-import { site } from '../data/site';
-import type { LensId } from '../data/types';
-
-interface Props {
-  lensId: LensId;
-}
-const lens = lenses[Astro.props.lensId];
-const title = lens.id === 'both' ? site.title : `${site.name} — ${lens.title}`;
+import { chosenHeroLine, site } from '../data/site';
 ---
 
-<Base lens={lens.id} title={title} description={lens.hero}>
-  <div class="wrap home" data-lens-page={lens.id}>
-    <Hero lens={lens} />
+<Base home title={site.title} description={chosenHeroLine}>
+  <div class="wrap home">
+    <Hero />
     {
-      lens.sections.map((id, i) => {
+      home.sections.map((id, i) => {
         const meta = sectionMeta[id];
         const n = i + 1;
         return (
           <Section id={id} n={n} label={meta.label} title={meta.title} note={meta.note}>
             {id === 'work' && (
               <div class="cards">
-                {lens.projects.map((pid, k) => (
-                  <ProjectCard p={projects[pid]} lens={lens} fig={k + 1} />
+                {home.projects.map((pid, k) => (
+                  <ProjectCard p={projects[pid]} fig={k + 1} />
                 ))}
               </div>
             )}
@@ -58,7 +51,7 @@ const title = lens.id === 'both' ? site.title : `${site.name} — ${lens.title}`
               </ol>
             )}
             {id === 'experience' && <Ledger />}
-            {id === 'more' && <MoreWorkTable lens={lens} />}
+            {id === 'more' && <MoreWorkTable />}
             {id === 'now' && <ProcessTable />}
             {id === 'honors' && <Toolbox />}
           </Section>

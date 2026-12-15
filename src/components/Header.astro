@@ -1,29 +1,22 @@
 ---
 import Monogram from './Monogram.astro';
-import LensSwitch from './LensSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
-import { lenses } from '../data/lenses';
-import type { LensId } from '../data/types';
+import { home, sectionMeta } from '../data/home';
 import { url } from '../lib/url';
 import { site } from '../data/site';
 
 interface Props {
-  lens?: LensId;
+  /** True on the home page, where section links scroll within the page. */
+  onHome?: boolean;
 }
-const { lens } = Astro.props;
+const { onHome = false } = Astro.props;
 
-// On a home page the section links stay on that page; elsewhere they go
-// to the default home page.
-const home = url(lenses[lens ?? 'both'].path);
-const nav = [
-  { id: 'work', label: 'Work' },
-  { id: 'corrections', label: 'Corrections' },
-  { id: 'papers', label: 'Papers' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'now', label: 'Now' },
-];
-const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
+// Section links, in page order. On the home page they scroll in place
+// (smoothly, see base.css); elsewhere they go to the home page section.
+const inNav = new Set(['papers', 'work', 'corrections', 'experience', 'now']);
+const nav = home.sections.filter((id) => inNav.has(id)).map((id) => ({ id, label: sectionMeta[id].label }));
+const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
 ---
 
 <header class="hdr" data-hdr transition:name="site-header" transition:animate="none">
@@ -37,8 +30,6 @@ const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
         {nav.map((n) => (<li><a href={href(n.id)}>{n.label}</a></li>))}
       </ul>
     </nav>
-
-    <LensSwitch current={lens} class="hdr__lens" />
 
     <div class="hdr__tools">
       <ThemeToggle />
@@ -71,8 +62,8 @@ const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
 
   .hdr__bar {
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    grid-template-areas: 'brand nav lens tools';
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'brand nav tools';
     align-items: center;
     gap: 0.5rem 1rem;
     min-height: var(--header-h);
@@ -84,10 +75,6 @@ const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
 
   .hdr__nav {
     grid-area: nav;
-  }
-
-  .hdr :global(.hdr__lens) {
-    grid-area: lens;
   }
 
   .hdr__tools {
@@ -206,7 +193,7 @@ const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
 
   @media (max-width: 1040px) {
     .hdr__bar {
-      grid-template-areas: 'brand . lens tools';
+      grid-template-areas: 'brand . tools';
     }
 
     .hdr__nav {
@@ -218,18 +205,9 @@ const href = (id: string) => (lens ? `#${id}` : `${home}#${id}`);
     }
   }
 
-  /* On phones the lens control gets its own row and stays visible. */
   @media (max-width: 640px) {
-    .hdr__bar {
-      grid-template-columns: auto 1fr;
-      grid-template-areas:
-        'brand tools'
-        'lens lens';
-      padding-block: 0.5rem;
-    }
-
     .hdr__tools {
-      justify-self: end;
+      gap: 0.4rem;
     }
   }
 </style>

@@ -3,19 +3,17 @@ import Num from './Num.astro';
 import Icon from './Icon.astro';
 import Receipt from './Receipt.astro';
 import ProjectFigure from './figures/ProjectFigure.astro';
-import { cardMetrics, leadLine, type Lens } from '../data/lenses';
+import { cardMetrics } from '../data/home';
 import { projectHref } from '../data/projects';
 import type { Project } from '../data/types';
 
 interface Props {
   p: Project;
-  lens: Lens;
   fig: number;
 }
-const { p, lens, fig } = Astro.props;
-const metrics = cardMetrics(p, lens);
+const { p, fig } = Astro.props;
+const metrics = cardMetrics(p);
 const href = p.caseStudy ? projectHref(p.id) : undefined;
-const noteLabel = { catch: 'The catch', surprise: 'The surprise', method: 'Method note' } as const;
 const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Preprint: '', Preliminary: 'chip--pen' } as const;
 ---
 
@@ -31,7 +29,7 @@ const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Prep
   <h3 class="display card__title" id={`${p.id}-title`}>
     {href ? <a href={href}>{p.title}</a> : p.title}
   </h3>
-  <p class="card__lead">{leadLine(p, lens)}</p>
+  <p class="card__lead">{p.lead}</p>
 
   {p.figure && href && (
     <div class="card__fig">
@@ -53,7 +51,7 @@ const statusClass = { Accepted: 'chip--ok', 'Under review': 'chip--signal', Prep
   {
     p.note && (
       <p class:list={['card__note', `card__note--${p.note.kind}`]}>
-        <span class="card__note-label">{noteLabel[p.note.kind]}</span> {p.note.text}
+        {p.note.text}
         {p.note.receipt && (
           <>
             {' '}

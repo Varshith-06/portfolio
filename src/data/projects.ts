@@ -15,13 +15,7 @@ export const projects: Record<ProjectId, Project> = {
     dates: 'Jul – Nov 2026',
     status: 'Preprint',
     stack: ['Python', 'FastAPI', 'React + TypeScript', 'Docker', 'pokerkit', 'pydantic'],
-    lines: {
-      research: 'Can you measure deception between LLMs without an LLM judge?',
-      summary:
-        "Up to 10 LLM agents play no-limit hold'em and talk over five channels. Every message logs the sender's private intent, so deception is counted, not judged.",
-      built:
-        'A seeded poker environment, a React replay theater, and a duplicate-deal benchmark served from FastAPI in Docker.',
-    },
+    lead: "Up to 10 LLM agents play no-limit hold'em and talk over five channels. Every message logs the sender's private intent, so deception is counted, not judged.",
     metrics: {
       research: [
         {
@@ -71,13 +65,7 @@ export const projects: Record<ProjectId, Project> = {
     dates: 'Jul – Nov 2026',
     status: 'Under review',
     stack: ['Python (standard library only)', 'SQLite', 'MCP'],
-    lines: {
-      research: "What happens to an agent's in-flight model call when its process crashes?",
-      summary:
-        "I crash-tested agents on six frameworks, found that most crashes silently re-send the model call, and built a runtime that doesn't.",
-      built:
-        'A runtime that runs each agent as an OS process and journals every tool and model call. After kill -9, it resumes from the last completed call.',
-    },
+    lead: "I crash-tested agents on six frameworks, found that most crashes silently re-send the model call, and built a runtime that doesn't.",
     metrics: {
       research: [
         {
@@ -142,14 +130,7 @@ export const projects: Record<ProjectId, Project> = {
     kicker: 'LoRA fine-tuning, an honest scorer and INT8 deployment for a low-resource language',
     dates: 'Oct 2026',
     stack: ['Whisper-small', 'LoRA (PEFT)', 'Hugging Face Transformers', 'CTranslate2 / faster-whisper', 'PyTorch'],
-    lines: {
-      research:
-        'How far can a small multilingual model go on a low-resource language, and how much of the score is the scorer?',
-      summary:
-        'LoRA fine-tuning took whisper-small from unusable to 32.4% WER on Telugu, and the INT8 build runs on a laptop CPU.',
-      built:
-        'A pipeline for training, scoring and deployment. LoRA trains 5% of the weights, a Telugu-safe scorer adds bootstrap CIs, and CTranslate2 builds are benchmarked on GPU and CPU.',
-    },
+    lead: 'LoRA fine-tuning took whisper-small from unusable to 32.4% WER on Telugu, and the INT8 build runs on a laptop CPU.',
     metrics: {
       research: [
         {
@@ -197,13 +178,7 @@ export const projects: Record<ProjectId, Project> = {
     kicker: 'FP32 GEMM, softmax and an attention step, explained one measurement at a time',
     dates: 'Oct 2026',
     stack: ['C++17', 'OpenCL', 'HIP / ROCm', 'AVX2 and FMA', 'CMake', 'GitHub Actions'],
-    lines: {
-      research: 'Where does each step of GEMM optimisation get its speed, measured rather than assumed?',
-      summary:
-        'FP32 GEMM and softmax taken from naive kernels to 91% of CLBlast on an RTX 4060, with every step explained by a measurement.',
-      built:
-        'OpenCL and HIP kernels for GEMM, softmax and an attention step, plus an AVX2 CPU GEMM, all checked against an FP64 reference.',
-    },
+    lead: 'FP32 GEMM and softmax taken from naive kernels to 91% of CLBlast on an RTX 4060, with every step explained by a measurement.',
     metrics: {
       research: [
         {
@@ -279,14 +254,7 @@ export const projects: Record<ProjectId, Project> = {
       'Bootstrap CIs',
       'Random-intercept probit models',
     ],
-    lines: {
-      research:
-        "When does a model decide to cheat its unit tests, and does RL push that moment out of a text monitor's view?",
-      summary:
-        "I resampled about 23,000 rollouts from 8 RL checkpoints to time the decision to reward-hack. RL did not move it out of a text monitor's reach, which refuted my own hypothesis.",
-      built:
-        'A multi-turn rollout engine with cut-and-resample jobs on vLLM, sandboxed execution of model-written code, and estimators with bootstrap CIs.',
-    },
+    lead: "I resampled about 23,000 rollouts from 8 RL checkpoints to time the decision to reward-hack. RL did not move it out of a text monitor's reach, which refuted my own hypothesis.",
     metrics: {
       research: [
         {
@@ -347,13 +315,7 @@ export const projects: Record<ProjectId, Project> = {
       'OpenStreetMap',
       'GeoTIFF terrain',
     ],
-    lines: {
-      research: 'Can weather history alone forecast soil strength a week ahead well enough to plan routes?',
-      summary:
-        'A hybrid GRU–Ridge model forecasts soil strength 1–7 days ahead on the Pachmarhi plateau and feeds a route planner that avoids impassable ground.',
-      built:
-        'Forecasting models from baselines to a Temporal Fusion Transformer, plus a mobility model for three vehicle classes. Also a forecast-aware route planner with convoy soil wear, and an edge runtime.',
-    },
+    lead: 'A hybrid GRU–Ridge model forecasts soil strength 1–7 days ahead on the Pachmarhi plateau and feeds a route planner that avoids impassable ground.',
     metrics: {
       research: [
         { value: '0.922', label: 'R² for soil strength', receipt: R.tcPaper },
@@ -380,46 +342,6 @@ export const projects: Record<ProjectId, Project> = {
     caseStudy: true,
     // TODO(Varshith): OK to post paper/comsnets_2027/manuscript.pdf before the camera-ready?
     links: [{ label: 'Code', href: repoUrl('terracast'), external: true }],
-  },
-
-  'entity-matching': {
-    id: 'entity-matching',
-    title: 'Entity matching at 10M-record scale',
-    name: 'Entity matching',
-    kicker: 'Amazon ML Challenge 2026, rank 252 of 89,400+',
-    dates: 'Sep 2026',
-    stack: ['LightGBM', 'XLM-R', 'e5 retrieval', 'Cross-encoders'],
-    lines: {
-      research:
-        'Matched 1.73M businesses to 9.97M noisy multilingual records with retrieval, LightGBM and cross-encoders, at 0.988 macro F0.5.',
-      summary:
-        'Matched 1.73M businesses to 9.97M noisy multilingual records with retrieval, LightGBM and cross-encoders, at 0.988 macro F0.5.',
-      built:
-        'Matched 1.73M businesses to 9.97M noisy multilingual records with retrieval, LightGBM and cross-encoders, at 0.988 macro F0.5.',
-    },
-    // The amlc repo is private, so these numbers carry no receipt.
-    metrics: {
-      research: [
-        { value: '0.988', label: 'macro F0.5', source: 'from resume' },
-        { value: '529k', label: 'aligned pairs taught an Indic-script-to-English name dictionary', source: 'from resume' },
-      ],
-      engineering: [
-        { value: '1.73M → 9.97M', label: 'businesses matched to noisy multilingual records', source: 'from resume' },
-        { value: '0.988', label: 'macro F0.5', source: 'from resume' },
-        {
-          value: '529k',
-          label: 'aligned pairs taught an Indic-script-to-English name dictionary',
-          source: 'from resume',
-        },
-      ],
-    },
-    note: {
-      kind: 'method',
-      text: 'France had no labels, so I self-trained the cross-encoders on their own confident matches.',
-    },
-    caseStudy: false,
-    // TODO(Varshith): make the amlc repo public, or keep this card without a code link.
-    links: [],
   },
 };
 

@@ -9,7 +9,17 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* Anchored targets stop below the sticky header. */
+  scroll-padding-top: var(--header-h);
+}
+
+/* Links to a section of the same page glide there. Page changes stay
+   instant (the router flags them with data-swapping), and reduced motion
+   turns this off below. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-swapping]) {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -208,6 +218,12 @@ hr {
   gap: 1.25rem;
   padding-block: clamp(3rem, 7vw, 5.5rem);
   border-top: 1px solid var(--rule);
+}
+
+/* A section link lands with the section's label just under the header,
+   skipping most of the section's top padding. */
+.sec[id] {
+  scroll-margin-top: calc(1.5rem - clamp(3rem, 7vw, 5.5rem));
 }
 
 .sec__margin {

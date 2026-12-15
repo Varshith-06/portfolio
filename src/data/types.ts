@@ -13,8 +13,6 @@ export type Metric = {
   source?: 'from resume';
 };
 
-export type LensId = 'research' | 'both' | 'engineering';
-
 export type SectionId = 'work' | 'corrections' | 'papers' | 'experience' | 'more' | 'now' | 'honors';
 
 export type ProjectId =
@@ -23,16 +21,16 @@ export type ProjectId =
   | 'vinu'
   | 'gpu-kernels'
   | 'vanishing-window'
-  | 'terracast'
-  | 'entity-matching';
+  | 'terracast';
 
 export type FigureId = 'vinu' | 'waybill' | 'bluffhouse' | 'gpu' | 'vanishing' | 'terracast';
 
-export type ReadoutId = 'wer' | 'calls' | 'gflops' | 'speak' | 'v' | 'rtf';
+export type ReadoutId = 'wer' | 'calls' | 'gflops' | 'speak';
 
 export type Link = { label: string; href: string; external?: boolean };
 
-/** "The catch" on most projects; a surprise or a method note on others. */
+/** One extra sentence per card: a caveat on most projects, a surprise or a
+ *  method note on others. Shown without a label; the kind sets its colour. */
 export type Note = {
   kind: 'catch' | 'surprise' | 'method';
   text: string;
@@ -50,7 +48,8 @@ export type Project = {
   dates: string;
   status?: 'Accepted' | 'Under review' | 'Preprint' | 'Preliminary';
   stack: string[];
-  lines: { research: string; summary: string; built: string };
+  /** The sentence under the card title. */
+  lead: string;
   metrics: { research: Metric[]; engineering: Metric[] };
   note?: Note;
   figure?: FigureId;
@@ -98,6 +97,8 @@ export type MoreWorkRow = {
   what: string;
   result: string;
   receipt?: Receipt;
+  /** Rows whose repo is private: the result comes from the resume. */
+  source?: 'from resume';
   stack: string;
   repo: string;
   links: Link[];

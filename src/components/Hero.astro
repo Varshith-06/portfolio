@@ -1,20 +1,15 @@
 ---
 import Readout from './Readout.astro';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
-import { readouts, type Lens } from '../data/lenses';
+import { chosenHeroLine, site } from '../data/site';
+import { home, readouts } from '../data/home';
 import { url } from '../lib/url';
-
-interface Props {
-  lens: Lens;
-}
-const { lens } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="hero-name">
   <div class="hero__text">
     <h1 class="display hero__name" id="hero-name">Sai Varshith Paluru</h1>
-    <p class="hero__line" transition:name="hero-line">{lens.hero}</p>
+    <p class="hero__line">{chosenHeroLine}</p>
     <p class="hero__meta">
       {
         site.meta.map((m, i) => (
@@ -43,7 +38,7 @@ const { lens } = Astro.props;
   <aside class="hero__readouts graph-paper raised" aria-labelledby="readouts-title">
     <p class="label" id="readouts-title">Readouts</p>
     <dl class="hero__list">
-      {lens.readouts.map((id) => <Readout r={readouts[id]} />)}
+      {home.readouts.map((id) => <Readout r={readouts[id]} />)}
     </dl>
     <p class="figcap hero__cap">Tap a number for the file it came from.</p>
   </aside>

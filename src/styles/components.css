@@ -308,15 +308,6 @@ receipt-num {
   border-left-color: var(--signal);
 }
 
-.card__note-label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  margin-right: 0.35em;
-}
-
 .card__tags {
   margin-top: auto;
   padding-top: 0.25rem;
@@ -626,6 +617,17 @@ receipt-num {
   }
 }
 
+/* Results with no public source (a private repo) say so instead of "src". */
+.mw__resume {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
 .mw__title {
   font-weight: 600;
   color: var(--ink);
@@ -845,7 +847,7 @@ receipt-num {
 /* ---------- Case study prose ---------- */
 
 [id] {
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: 1rem;
 }
 
 .cs__body h2 {

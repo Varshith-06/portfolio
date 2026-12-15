@@ -1,7 +1,8 @@
 ---
-// Paper (light) or night lab (dark). Follows the system until clicked; the
-// choice is stored in localStorage. Hidden without JavaScript, where the
-// system setting applies.
+// Day or Night. Follows the system until one is picked; the choice is
+// stored in localStorage. The active option is highlighted from the page's
+// data-theme (set in <head> before first paint), so it is right before any
+// script runs. Hidden without JavaScript, where the system setting applies.
 interface Props {
   class?: string;
 }
@@ -9,21 +10,24 @@ const { class: cls } = Astro.props;
 ---
 
 <theme-toggle class:list={['theme', cls]} data-js-only>
-  <button type="button" class="theme__btn" aria-pressed="false">
-    <span class="theme__dot" aria-hidden="true"></span>
-    <span class="theme__text">Night</span>
-  </button>
+  <div class="theme__group" role="group" aria-label="Colour theme">
+    <button type="button" class="theme__opt" data-set-theme="light" aria-pressed="false">Day</button>
+    <button type="button" class="theme__opt" data-set-theme="dark" aria-pressed="false">Night</button>
+  </div>
 </theme-toggle>
 
 <style>
-  .theme__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-    min-height: 32px;
-    padding: 0.2rem 0.6rem;
+  .theme__group {
+    display: flex;
     border: 1px solid var(--rule);
     border-radius: 2px;
+    background: var(--paper-2);
+  }
+
+  .theme__opt {
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border: 0;
     background: transparent;
     font-family: var(--font-mono);
     font-size: 0.74rem;
@@ -34,16 +38,22 @@ const { class: cls } = Astro.props;
     cursor: pointer;
   }
 
-  .theme__btn:hover {
-    color: var(--ink);
-    border-color: var(--ink-2);
+  .theme__opt + .theme__opt {
+    border-left: 1px solid var(--rule);
   }
 
-  .theme__dot {
-    width: 0.7em;
-    height: 0.7em;
-    border-radius: 50%;
-    border: 1.5px solid currentColor;
-    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  .theme__opt:hover {
+    color: var(--ink);
+  }
+
+  .theme__opt:focus-visible {
+    outline-offset: -2px;
+  }
+
+  :global([data-theme='light']) .theme__opt[data-set-theme='light'],
+  :global([data-theme='dark']) .theme__opt[data-set-theme='dark'] {
+    background: var(--ink);
+    color: var(--paper);
+    cursor: default;
   }
 </style>

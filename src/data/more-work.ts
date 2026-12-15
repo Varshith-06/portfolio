@@ -1,6 +1,5 @@
 import type { MoreWorkChip, MoreWorkRow } from './types';
 import { receipt, repoUrl } from './receipts';
-import { url } from '../lib/url';
 
 export const chips: ('All' | MoreWorkChip)[] = [
   'All',
@@ -78,6 +77,20 @@ export const moreWork: MoreWorkRow[] = [
     stack: 'scikit-learn, imbalanced-learn, LaTeX',
     repo: 'BE',
   }),
+  {
+    // The amlc repo is private, so this row has no link and its numbers
+    // carry no receipt.
+    // TODO(Varshith): make the amlc repo public, or keep this row without a link.
+    id: 'entity-matching',
+    name: 'Entity matching',
+    chip: 'Applied ML',
+    what: 'Amazon ML Challenge 2026: match 1.73M businesses to 9.97M noisy multilingual records',
+    result: '0.988 macro F0.5 with retrieval, LightGBM and cross-encoders; rank 252 of 89,400+',
+    source: 'from resume',
+    stack: 'LightGBM, XLM-R, e5 retrieval, cross-encoders',
+    repo: 'amlc',
+    links: [],
+  },
   row({
     id: 'evalpro',
     name: 'EvalPro',
@@ -118,19 +131,3 @@ export const moreWork: MoreWorkRow[] = [
     repo: 'EEG',
   }),
 ];
-
-/** The Vanishing Window as a More work row, for the engineering lens. */
-export const vanishingWindowRow: MoreWorkRow = {
-  id: 'vanishing-window',
-  name: 'The Vanishing Window',
-  chip: 'LLMs & agents',
-  what: 'When does an RL-trained model decide to cheat its unit tests, and can a text monitor still see it?',
-  result: "V falls from 0.67 to 0.07 as hacking takes hold; RL didn't hide the decision from text (preliminary)",
-  receipt: receipt('thevanishingwindow', 'results/e2_top/v_curve.csv'),
-  stack: 'vLLM, Qwen3-8B GRPO checkpoints, Kaggle',
-  repo: 'thevanishingwindow',
-  links: [
-    { label: 'Case study', href: url('/work/vanishing-window/') },
-    { label: 'Code', href: repoUrl('thevanishingwindow'), external: true },
-  ],
-};
