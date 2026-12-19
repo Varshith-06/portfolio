@@ -18,6 +18,7 @@ npm run build            # static site in dist/
 npm run preview
 npm run check:receipts   # after a build: every receipt URL must return 200
 npm run make:og          # redraws public/og.png from src/data
+npm run make:cv          # prints cv/cv.html to public/cv.pdf (needs Chrome or Edge)
 ```
 
 `SITE_URL` sets the canonical host (default `https://varshith-06.github.io`).
@@ -40,6 +41,7 @@ delete the `BASE_PATH` line in `.github/workflows/pages.yml`, and run
 | Interactions | `src/scripts/` |
 | Print stylesheet | `src/styles/print.css` |
 | Receipt footnotes for print | `scripts/receipt-footnotes.mjs` (runs after the build) |
+| The CV (`public/cv.pdf`) | `cv/cv.html`, printed by `scripts/make-cv.mjs` |
 
 ## Open items
 
@@ -62,5 +64,5 @@ After the first deploy: add the site link to LinkedIn and the resume header.
 ## Privacy
 
 The original resume PDF is git-ignored because it carries a phone number.
-`public/cv.pdf` is the web version without it. No phone number appears
-anywhere on the site.
+`public/cv.pdf` is built from `cv/cv.html`, which leaves it out. No phone
+number appears anywhere on the site.

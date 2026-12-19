@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "check:receipts": "node scripts/check-receipts.mjs",
     "fetch:assets": "node scripts/fetch-assets.mjs",
-    "make:og": "node scripts/make-og.mjs"
+    "make:og": "node scripts/make-og.mjs",
+    "make:cv": "node scripts/make-cv.mjs"
   },
   "engines": {
     "node": ">=20.3.0"
