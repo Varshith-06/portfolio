@@ -1,7 +1,7 @@
 ---
-// Inline SVG only: arrows and the GitHub, LinkedIn and email marks.
+// Inline SVG only: arrows, home, and the GitHub, LinkedIn and email marks.
 interface Props {
-  name: 'arrow-e' | 'arrow-ne' | 'arrow-w' | 'github' | 'linkedin' | 'mail';
+  name: 'arrow-e' | 'arrow-ne' | 'arrow-w' | 'home' | 'github' | 'linkedin' | 'mail';
   class?: string;
   size?: string;
 }
@@ -26,6 +26,13 @@ const { name, class: cls, size = '1em' } = Astro.props;
   name === 'arrow-ne' && (
     <svg class:list={['icon', cls]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
       <path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+    </svg>
+  )
+}
+{
+  name === 'home' && (
+    <svg class:list={['icon', cls]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+      <path d="M2 8l6-5 6 5M4 6.5V13.5h8V6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
     </svg>
   )
 }

@@ -1,5 +1,4 @@
 ---
-import Monogram from './Monogram.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 import { home, sectionMeta } from '../data/home';
@@ -17,12 +16,14 @@ const { onHome = false } = Astro.props;
 const inNav = new Set(['papers', 'work', 'experience', 'now']);
 const nav = home.sections.filter((id) => inNav.has(id)).map((id) => ({ id, label: sectionMeta[id].label }));
 const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
+// On the home page, #top scrolls back to the top (the browser treats it as
+// the top of the document); elsewhere Home goes to the home page.
 ---
 
 <header class="hdr" data-hdr transition:name="site-header" transition:animate="none">
   <div class="hdr__bar wrap">
-    <a class="hdr__brand" href={url('/')} aria-label={`${site.name}, home`}>
-      <Monogram />
+    <a class="hdr__btn hdr__home" href={onHome ? '#top' : url('/')}>
+      <Icon name="home" size="0.95em" /> Home
     </a>
 
     <nav class="hdr__nav" aria-label="Sections">
@@ -33,7 +34,7 @@ const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
 
     <div class="hdr__tools">
       <ThemeToggle />
-      <a class="hdr__cv" href={url(site.cv)}>CV <Icon name="arrow-ne" size="0.85em" /></a>
+      <a class="hdr__btn hdr__cv" href={url(site.cv)}>CV <Icon name="arrow-ne" size="0.85em" /></a>
       <details class="hdr__menu">
         <summary>Menu</summary>
         <nav class="hdr__sheet" aria-label="Sections">
@@ -69,7 +70,7 @@ const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
     min-height: var(--header-h);
   }
 
-  .hdr__brand {
+  .hdr__home {
     grid-area: brand;
   }
 
@@ -79,13 +80,6 @@ const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
 
   .hdr__tools {
     grid-area: tools;
-  }
-
-  .hdr__brand {
-    display: inline-flex;
-    text-decoration: none;
-    padding: 4px;
-    margin-left: -4px;
   }
 
   .hdr__nav ul {
@@ -117,8 +111,9 @@ const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
     gap: 0.6rem;
   }
 
-  .hdr__cv {
+  .hdr__btn {
     display: inline-flex;
+    justify-self: start;
     align-items: center;
     gap: 0.3em;
     min-height: 32px;
@@ -133,7 +128,7 @@ const href = (id: string) => (onHome ? `#${id}` : `${url('/')}#${id}`);
     text-decoration: none;
   }
 
-  .hdr__cv:hover {
+  .hdr__btn:hover {
     background: var(--ink);
     color: var(--paper);
   }

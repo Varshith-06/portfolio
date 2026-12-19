@@ -1,7 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
-import Monogram from './Monogram.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
 import photo from '../assets/me/photo.jpg';
@@ -27,7 +26,6 @@ const built = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'l
   </div>
   <div class="wrap">
     <div class="foot__colophon">
-      <Monogram size={26} />
       <p>
         Built with Astro. Set in Instrument Serif, IBM Plex Sans and IBM Plex Mono. Every number on this page links to its
         source. Last built {built}.
