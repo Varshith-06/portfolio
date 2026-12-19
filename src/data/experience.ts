@@ -10,7 +10,9 @@ export const ledger: LedgerEntry[] = [
     org: 'CBN Lab, IIT Bombay',
     advisor: 'Prof. Rashmi Gupta',
     bullets: [
-      { text: 'Building sleep-EEG disease models with JEPA-style self-supervised learning and explainable AI.' },
+      {
+        text: 'Testing whether explanations of sleep-based disease-risk models hold across clinical sites and recording hardware, and whether they match what the models actually rely on.',
+      },
       { text: 'One of 2 interns selected.', source: 'from resume' },
     ],
   },

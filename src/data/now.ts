@@ -8,7 +8,7 @@ export const nowRows: NowRow[] = [
     pid: '0001',
     process: 'cbn-lab/sleep-eeg',
     state: 'RUNNING',
-    notes: 'Sleep-EEG disease models with JEPA-style self-supervised learning and explainable AI, IIT Bombay',
+    notes: 'Do explanations of sleep-based disease-risk models hold across clinical sites and hardware? IIT Bombay',
   },
   {
     pid: '0002',

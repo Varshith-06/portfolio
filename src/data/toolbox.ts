@@ -16,7 +16,6 @@ const P: Record<string, Link> = {
   entity: { label: 'Entity matching', href: url('/#mw-entity-matching') },
   gpu: { label: 'GPU kernels', href: url('/work/gpu-kernels/') },
   bluffhouse: { label: 'Bluffhouse', href: url('/work/bluffhouse/') },
-  evalpro: { label: 'EvalPro', href: repoUrl('evalpro'), external: true },
   cutoff: { label: 'The Cutoff', href: repoUrl('BE'), external: true },
 };
 
@@ -29,6 +28,6 @@ export const toolbox: ToolboxRow[] = [
   { tools: 'LightGBM, XGBoost, TFT, ARIMA', where: [P.britannia, P.terracast, P.entity] },
   { tools: 'XLM-R, e5, cross-encoders', where: [P.entity] },
   { tools: 'C++17, OpenCL, HIP, AVX2', where: [P.gpu] },
-  { tools: 'FastAPI, Docker, AWS', where: [P.bluffhouse, P.evalpro, P.timeout] },
+  { tools: 'FastAPI, Docker, AWS', where: [P.bluffhouse, P.timeout] },
   { tools: 'Bootstrap CIs, pre-registration, duplicate designs', where: [P.vinu, P.sintent, P.bluffhouse, P.cutoff] },
 ];

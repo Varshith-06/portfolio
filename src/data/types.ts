@@ -79,7 +79,7 @@ export type LedgerEntry = {
   kind: 'work' | 'education';
 };
 
-export type MoreWorkChip = 'LLMs & agents' | 'Vision' | 'Applied ML' | 'Systems' | 'Hardware' | 'Neuro';
+export type MoreWorkChip = 'LLMs & agents' | 'Vision' | 'Applied ML';
 
 export type MoreWorkRow = {
   id: string;

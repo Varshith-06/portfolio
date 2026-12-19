@@ -296,7 +296,15 @@ export const projects: Record<ProjectId, Project> = {
     },
     figure: 'vanishing',
     caseStudy: true,
-    links: [{ label: 'Code', href: repoUrl('thevanishingwindow'), external: true }],
+    links: [
+      { label: 'Code', href: repoUrl('thevanishingwindow'), external: true },
+      {
+        // A 3-page plain-language progress report; its numbers match RESULTS.md.
+        label: 'Report',
+        href: receipt('thevanishingwindow', 'reports/progress-report-2026-12-17.pdf').url,
+        external: true,
+      },
+    ],
   },
 
   terracast: {
