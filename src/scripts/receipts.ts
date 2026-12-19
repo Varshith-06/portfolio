@@ -9,11 +9,14 @@
 //
 // Opens on hover (fine pointers), keyboard focus or tap. Closes on Esc,
 // outside click or blur. The popover sits right after its button in the
-// DOM, so Tab moves from the button into its link; it is positioned fixed
-// so scroll containers never clip it.
+// DOM, so Tab moves from the button into its link. It is shown in the top
+// layer (popover="manual") so a transformed or clipping ancestor, such as a
+// card lifting on hover, can never offset, clip or cover it.
 
 let open: ReceiptNum | null = null;
 let uid = 0;
+
+const canPopover = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 
 const hoverable = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -77,6 +80,7 @@ class ReceiptNum extends HTMLElement {
       pop.className = 'receipt';
       pop.id = `receipt-pop-${++uid}`;
       pop.setAttribute('role', 'note');
+      if (canPopover) pop.setAttribute('popover', 'manual');
       const repo = this.dataset.repo ?? '';
       const path = this.dataset.path ?? '';
       const note = this.dataset.note;
@@ -95,6 +99,7 @@ class ReceiptNum extends HTMLElement {
       this.pop = pop;
       pop.addEventListener('mouseenter', () => clearTimeout(this.hoverTimer));
     }
+    if (canPopover && !this.pop.matches(':popover-open')) this.pop.showPopover();
     this.btn.setAttribute('aria-expanded', 'true');
     open = this;
     this.place();
