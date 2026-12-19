@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import receiptFootnotes from './scripts/receipt-footnotes.mjs';
+import newTabLinks from './scripts/new-tab-links.mjs';
 
 // The canonical host. Set the same SITE_URL on every host that serves this
 // build, so they all emit the same canonical tag.
@@ -20,6 +21,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: { syntaxHighlight: false },
-  integrations: [mdx(), sitemap(), receiptFootnotes()],
+  integrations: [mdx(), sitemap(), receiptFootnotes(), newTabLinks()],
   devToolbar: { enabled: false },
 });
