@@ -1,0 +1,170 @@
+% The public CV, served as public/cv.pdf. `npm run make:cv` builds it with
+% pdflatex. Same look as the original resume (Charter, A4), with more detail.
+% Keep the phone number out: this PDF is public. Facts come from src/data/
+% (checked against the repos) and the original resume.
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[a4paper,top=0.42in,bottom=0.5in,left=0.5in,right=0.5in,footskip=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks,pdftitle={Sai Varshith Paluru - CV},pdfauthor={Sai Varshith Paluru}]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\cfoot{\footnotesize\thepage}
+
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\urlstyle{same}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\vspace{-6pt}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{7pt}{5pt}
+
+\newcommand{\sep}{\,|\,}
+% \entry{bold name}{italic detail}{dates}
+\newcommand{\entry}[3]{%
+  \Needspace{4\baselineskip}%
+  \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \textbf{#1}\sep\textit{#2} & #3
+  \end{tabular*}\par\nopagebreak\vspace{1pt}}
+\newenvironment{bullets}{%
+  \begin{itemize}[leftmargin=0.17in,label=\textbullet,beginpenalty=10000,topsep=1pt,itemsep=0.5pt,parsep=0pt,partopsep=0pt]}{%
+  \end{itemize}\vspace{4pt}}
+
+\newcommand{\gh}[2]{\href{https://github.com/Varshith-06/#1}{#2}}
+\newcommand{\site}[2]{\href{https://varshith-06.github.io/portfolio/#1}{#2}}
+\newcommand{\x}{$\times$}
+\newcommand{\arr}{$\rightarrow$}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Sai Varshith Paluru}\\[3pt]
+  \small
+  \href{mailto:saivarshith2006@gmail.com}{saivarshith2006@gmail.com} $|$
+  \site{}{varshith-06.github.io/portfolio} $|$
+  \href{https://www.linkedin.com/in/sai-varshith-paluru/}{linkedin.com/in/sai-varshith-paluru} $|$
+  \href{https://github.com/Varshith-06}{github.com/Varshith-06}\\[2pt]
+  \textit{ML research on LLM agents, evaluation and speech $|$ 1 paper accepted, 1 under review, 1 preprint}
+\end{center}
+\vspace{-4pt}
+
+%------------------------------------------------------------------------
+\section{EDUCATION}
+\entry{ABV-IIITM Gwalior}{B.Tech., Mathematics and Computing (3rd year)\sep\textup{\textbf{CGPA 9.18/10}}}{2024 -- 2028}
+Flipkart GRiD 8.0: top 150 of 165,728 (top 0.1\%) $|$ Amazon ML Challenge 2026: rank 252 of 89,400+
+
+%------------------------------------------------------------------------
+\section{PUBLICATIONS}
+\begin{bullets}
+  \item \textbf{S. V. Paluru}, S. Patil, A. Singh, Y. S. Patel, P. Ranjan. \textit{Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment.} MINDS Workshop @ COMSNETS 2027 (accepted). \gh{terracast}{[Code]}
+  \item \textbf{S. V. Paluru}. \textit{Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime.} AGENT Workshop @ ICSE 2027 (under review; sole author). \site{papers/waybill.pdf}{[PDF]} \gh{Waybill}{[Code]}
+  \item \textbf{S. V. Paluru}, H. Chadalavada. \textit{Affordance Is Not Adoption: Judge-Free Evaluation of Social Behaviour in Multi-Agent LLM Poker.} Preprint, 2026. \site{papers/bluffhouse.pdf}{[PDF]} \gh{bluffhouse}{[Code]}
+\end{bullets}
+
+%------------------------------------------------------------------------
+\section{EXPERIENCE}
+\entry{CBN Lab, IIT Bombay}{Research Intern, advised by Prof. Rashmi Gupta}{Oct 2026 -- Present}
+\begin{bullets}
+  \item Testing whether explanations of sleep-based disease-risk models hold across clinical sites and recording hardware, and whether they match what the models actually rely on (1 of 2 interns selected).
+\end{bullets}
+\entry{Britannia Industries}{Data Science Intern}{May 2026 -- Jun 2026}
+\begin{bullets}
+  \item Shipped a RAG assistant, used by 200 operations staff, that cut each manager's daily reporting by $\sim$30 min.
+  \item Forecast demand for 4,000 SKUs across 1,000+ warehouses at $\sim$4\% MAPE using LightGBM, XGBoost, TFT and ARIMA.
+\end{bullets}
+
+%------------------------------------------------------------------------
+\section{PROJECTS}
+\entry{Bluffhouse: Judge-Free Multi-Agent LLM Benchmark}{FastAPI, Docker; \gh{bluffhouse}{GitHub}, \site{papers/bluffhouse.pdf}{preprint}, \site{demos/bluffhouse-replay.html}{demo}}{Jul 2026 -- Nov 2026}
+\begin{bullets}
+  \item Built a no-limit hold'em benchmark where up to 10 LLM agents talk over 5 channels (speak, whisper, gesture, note, accuse); each message logs the sender's private intent, so deception is counted with no LLM judge.
+  \item Adapted duplicate scoring from bridge, rotating models through every seat of the same seeded deals: card-luck noise fell by 62\%. Seeded runs replay byte-identically, under 111 tests that spend no tokens.
+  \item Showed models declined \textbf{all 1,725 chances to speak} by choice, not incapacity, after finding that 27.7\% of replies logged as silence were parse faults; a prompt arguing for private channels raised use to 62\%, 55\% of it covert.
+\end{bullets}
+
+\entry{Waybill: Crash-Safe LLM Agent Runtime}{Python, SQLite, MCP; \gh{Waybill}{GitHub}, \site{papers/waybill.pdf}{paper}}{Jul 2026 -- Nov 2026}
+\begin{bullets}
+  \item Killed agents built on 6 frameworks (LangGraph, CrewAI, AutoGen, Temporal, DBOS, Prefect) 8,000+ times mid-task: in 60\% of crashes on hosted models, the interrupted model call was sent again, mostly silently.
+  \item Found that Temporal, DBOS and LangGraph's functional API answer a changed prompt with an old reply and no error, and that none of the 4 inference services probed honoured idempotency keys.
+  \item Built a runtime that runs each agent as an OS process and journals every call: repeated calls fell from \textbf{287 of 380 crashes to 0}, at 10.6 ms per durable step against 68.7 ms for Temporal.
+  \item 0 of 14 LLM-written and hostile-MCP attacks escaped its capability ceiling; 286 tests in CI on Linux, macOS and Windows \x{} Python 3.11--3.14.
+\end{bullets}
+
+\entry{The Vanishing Window: Does RL Hide Reward Hacking?}{vLLM, Qwen3-8B; \gh{thevanishingwindow}{GitHub}, \gh{thevanishingwindow/blob/main/reports/progress-report-2026-12-17.pdf}{report}}{Nov 2026 -- Present}
+\begin{bullets}
+  \item Resampled $\sim$23,000 rollouts from 8 RL checkpoints to find when a model decides to cheat its unit tests: as the hack rate rose from 9\% to 83\%, the task's share of the decision fell from \textbf{0.67 to 0.07}, refuting my own hypothesis (preliminary).
+  \item A random-intercept probit control (latent correlation 0.91 \arr{} 0.13) shows the drop is not a hack-rate artefact; 512 tokens of text still decide about a third of the remaining variance.
+  \item Caught an estimator bug that had inflated the share decided by 768 tokens at the last checkpoint from 0.16 to 0.53.
+\end{bullets}
+
+\entry{Telugu ASR: Fine-Tuned Whisper for Low-Resource Deployment}{Whisper, LoRA, CTranslate2; \gh{Vinu}{GitHub}}{Oct 2026}
+\begin{bullets}
+  \item Fine-tuned whisper-small with LoRA (5\% of weights) on 47 h of FLEURS, OpenSLR and Kathbath audio: FLEURS test WER fell from \textbf{154\% (zero-shot) to 32.4\%} (95\% CI 30.7--34.3), CER 9.8\%.
+  \item Found Whisper's stock normaliser splits Telugu words at every vowel sign, so WER reads 13\%; wrote a script-safe one, scored unseen speakers apart (37\% vs.\ 29\%) and showed 69\% of top Kathbath substitutions are spelling variants.
+  \item Exported to CTranslate2: 2.2\x{} faster on GPU, and INT8 runs at \textbf{3.9\x{} real time on a laptop CPU} in 308 MB with no WER loss; traced a 10-point WER drop to the runtime silently capping output at half length.
+\end{bullets}
+
+\entry{Terracast: Forecasting Off-Road Trafficability}{PyTorch, LightGBM, ERA5-Land; \gh{terracast}{GitHub}}{2026}
+\begin{bullets}
+  \item Derived GO / SLOW-GO / NO-GO terrain for 5 vehicle classes from 11 years of daily weather, via soil moisture and soil strength, using 128 causal features.
+  \item Compared 22 forecasting models, from ARIMAX to LSTM, GRU, TCN, N-BEATS and TFT; a GRU--Ridge hybrid forecasts soil strength 1--7 days ahead at \textbf{R\textsuperscript{2} 0.922}, second only to the TFT with a sixth of its parameters.
+  \item Fed the forecasts to a route planner: at 7 days, 27\% fewer trips into impassable terrain and 22\% fewer trips held back unnecessarily than planning on current conditions. Accepted at MINDS @ COMSNETS 2027.
+\end{bullets}
+
+\entry{GPU Matrix Kernels}{C++17, OpenCL, HIP, AVX2; \gh{matmul-gpu}{GitHub (GPU)}, \gh{matmul-cpu}{GitHub (CPU)}}{Oct 2026}
+\begin{bullets}
+  \item Took FP32 GEMM on an RTX 4060 from 813 to \textbf{5,220 GFLOPS} (38\% of peak, 91\% of CLBlast, 74\% of cuBLAS), explaining each step with a measurement; found a naive kernel beat its 64 GFLOPS DRAM bound because L2 was tiling for free.
+  \item Took softmax to 90\% of the memory roofline (230 GB/s); fusing the scale into softmax made one attention head 22\% faster at L = 4096.
+  \item Ported GEMM to HIP (1,511 GFLOPS on a Radeon 780M) and to the CPU with AVX2/FMA: 0.30 \arr{} 414 GFLOPS on 8 Zen 3 cores.
+\end{bullets}
+
+%------------------------------------------------------------------------
+\section{OTHER PROJECTS}
+\entry{Snowball or Blind Spot? CoT Errors in a Vision-Language Model}{Qwen2.5-VL; \gh{snowball}{GitHub}, \gh{snowball/blob/main/report/report.pdf}{report}}{Dec 2026}
+\begin{bullets}
+  \item Edited Qwen2.5-VL's own counting traces on 600 CLEVR questions: chain-of-thought cut accuracy from 98.7\% to 90.8\%, but only 15--25\% of wrong answers carried an earlier error forward; 64\% had both counts right. Reproduced the published CV-Bench 3D drop (74.4 \arr{} 68.7, against 74.0 \arr{} 68.0).
+\end{bullets}
+
+\entry{sintent: Intent vs.\ Consequence Monitors for Agents}{llama.cpp, Transformers; \gh{sintent}{GitHub}}{Oct 2026 -- Dec 2026}
+\begin{bullets}
+  \item Pre-registered pilot, 960 episodes on Qwen3.5-9B: a sandbox caught all 18 forged-approval violations; an activation probe caught 57\%.
+\end{bullets}
+
+\entry{Entity Matching at 10M-Record Scale}{Amazon ML Challenge 2026; LightGBM, XLM-R, e5}{Sep 2026}
+\begin{bullets}
+  \item Matched 1.73M businesses to 9.97M noisy multilingual records with retrieval, LightGBM and cross-encoders (\textbf{0.988 macro F0.5}, rank 252 of 89,400+); learned an Indic-script-to-English name dictionary from 529k aligned pairs.
+  \item Adapted to France, a test country with no labels, by self-training cross-encoders on their own confident matches.
+\end{bullets}
+
+\entry{The Cutoff, Not the Resampling: SMOTE in Credit Scoring}{scikit-learn; \gh{BE}{GitHub}}{Nov 2026}
+\begin{bullets}
+  \item Costed SMOTE-based credit scoring in dollars on 162,570 Lending Club loans: the standard pipeline never beat a lender with no model, and ranking by F1 reversed the profit ranking (Spearman $-$0.90).
+\end{bullets}
+
+\entry{Timeout: Next-Action Analysis for NBA Broadcasts}{PyTorch, LightGBM, OpenCV; \gh{timeout}{GitHub}}{Aug 2026}
+\begin{bullets}
+  \item Pause a broadcast and it draws the offense's best next action in expected points: right or defensible 86\% of the time against 40\% for the best simple rule, with about 5\x{} less regret.
+\end{bullets}
+
+\entry{FashionIndex: Compositional Fashion Search}{FashionCLIP; Glance (InMobi) ML intern assignment; \gh{FashionIndex}{GitHub}}{Jul 2026}
+\begin{bullets}
+  \item Text-to-image search that tells ``red tie and white shirt'' from the reverse: mean P@5 of 0.76 against 0.56 for CLIP and 0.68 for FashionCLIP.
+\end{bullets}
+
+%------------------------------------------------------------------------
+\section{SKILLS}
+\textbf{Speech \& LLMs:} Whisper, LoRA, CTranslate2, INT8 quantization, WER/CER, vLLM, llama.cpp, activation probes, MCP\\
+\textbf{ML:} PyTorch, Transformers, LightGBM, XGBoost, TFT, ARIMA, scikit-learn, retrieval and cross-encoders\\
+\textbf{Systems:} Python, C++, OpenCL, HIP, AVX2, SQL, SQLite, FastAPI, React, Docker, AWS\\
+\textbf{Methods:} bootstrap CIs, pre-registration, duplicate designs, McNemar tests, random-intercept probit models
+
+\end{document}
