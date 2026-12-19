@@ -147,6 +147,36 @@ class CopyBibtex extends HTMLElement {
   }
 }
 
+/* ---------- email ---------- */
+
+// A mailto: link does nothing when the visitor has no mail app set up,
+// which is common with webmail. So a click also copies the address and
+// says so; a mail app, if there is one, still opens.
+class CopyEmail extends HTMLElement {
+  connectedCallback(): void {
+    const link = this.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
+    if (!link || link.dataset.ready) return;
+    link.dataset.ready = '1';
+    const status = this.querySelector<HTMLElement>('[data-copy-status]');
+    let timer = 0;
+    link.addEventListener('click', async () => {
+      const address = decodeURIComponent(link.href.slice('mailto:'.length).split('?')[0]);
+      try {
+        await navigator.clipboard.writeText(address);
+      } catch {
+        return; // No clipboard access: the mailto link is all there is.
+      }
+      clearTimeout(timer);
+      this.toggleAttribute('data-copied', true);
+      if (status) status.textContent = status.dataset.copyStatus || `Copied ${address}`;
+      timer = window.setTimeout(() => {
+        this.removeAttribute('data-copied');
+        if (status) status.textContent = '';
+      }, 2500);
+    });
+  }
+}
+
 /* ---------- more-work filter ---------- */
 
 class ChipFilter extends HTMLElement {
@@ -208,6 +238,7 @@ export function defineElements(): void {
     ['fig-toggle', FigToggle],
     ['fig-tabs', FigTabs],
     ['copy-bibtex', CopyBibtex],
+    ['copy-email', CopyEmail],
     ['chip-filter', ChipFilter],
     ['lazy-frame', LazyFrame],
   ];

@@ -961,3 +961,29 @@ receipt-num {
 .replay .figcap {
   margin-top: 0.5rem;
 }
+
+/* Email links: a click also copies the address (CopyEmail in elements.ts).
+   Both labels share one grid cell, so the button keeps its width. */
+.copylabel {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.copylabel > * {
+  grid-area: 1 / 1;
+}
+
+.copylabel__done,
+copy-email[data-copied] .copylabel__idle {
+  visibility: hidden;
+}
+
+copy-email[data-copied] .copylabel__done {
+  visibility: visible;
+}
+
+.copy-status {
+  margin-left: 0.75em;
+  font-size: 0.8em;
+  color: var(--ok);
+}

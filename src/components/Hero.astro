@@ -22,7 +22,13 @@ import { url } from '../lib/url';
     </p>
     <ul class="hero__actions" role="list">
       <li>
-        <a class="btn btn--primary" href={`mailto:${site.email}`} data-print={site.email}><Icon name="mail" /> Email</a>
+        <copy-email>
+          <a class="btn btn--primary" href={`mailto:${site.email}`} title={site.email} data-print={site.email}
+            ><Icon name="mail" />
+            <span class="copylabel"><span class="copylabel__idle">Email</span><span class="copylabel__done">Copied</span></span></a
+          >
+          <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+        </copy-email>
       </li>
       <li><a class="btn" href={url(site.cv)} data-print={new URL(url(site.cv), Astro.site).href.replace(/^https:\/\//, '')}>CV (PDF)</a></li>
       <li>
