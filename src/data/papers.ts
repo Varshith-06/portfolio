@@ -28,16 +28,17 @@ export const papers: Paper[] = [
     authors: ['S. V. Paluru'],
     me: 0,
     venue: 'AGENT Workshop @ ICSE 2027',
-    status: 'Under review',
+    status: 'Accepted',
     links: [
       { label: 'PDF', href: url('/papers/waybill.pdf') },
       { label: 'Code', href: repoUrl('Waybill'), external: true },
     ],
-    bibtex: `@misc{paluru2026waybill,
-  title  = {Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime},
-  author = {Paluru, Sai Varshith},
-  year   = {2026},
-  note   = {Under review, AGENT Workshop at ICSE 2027}
+    bibtex: `@inproceedings{paluru2027waybill,
+  title     = {Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime},
+  author    = {Paluru, Sai Varshith},
+  booktitle = {AGENT Workshop at ICSE},
+  year      = {2027},
+  note      = {Accepted}
 }`,
   },
   {

@@ -63,7 +63,7 @@ export const projects: Record<ProjectId, Project> = {
     name: 'Waybill',
     kicker: 'A crash-safe runtime for LLM agents: a kernel, not a framework',
     dates: 'Jul – Nov 2026',
-    status: 'Under review',
+    status: 'Accepted',
     stack: ['Python (standard library only)', 'SQLite', 'MCP'],
     lead: "I crash-tested agents on six frameworks, found that most crashes silently re-send the model call, and built a runtime that doesn't.",
     metrics: {

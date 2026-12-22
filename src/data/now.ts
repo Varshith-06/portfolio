@@ -28,6 +28,6 @@ export const nowRows: NowRow[] = [
     state: 'PAUSED',
     notes: 'Intent vs consequence monitors for agents; pilot done, 960 episodes',
   },
-  { pid: '0005', process: 'waybill-paper', state: 'IN REVIEW', notes: 'AGENT Workshop @ ICSE 2027' },
+  { pid: '0005', process: 'waybill-paper', state: 'ACCEPTED', notes: 'AGENT Workshop @ ICSE 2027' },
   { pid: '0006', process: 'terracast-paper', state: 'ACCEPTED', notes: 'MINDS Workshop @ COMSNETS 2027' },
 ];
