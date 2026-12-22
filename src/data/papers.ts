@@ -2,26 +2,9 @@ import type { Paper } from './types';
 import { repoUrl } from './receipts';
 import { url } from '../lib/url';
 
-// Author lists exactly as published. `me` marks Varshith's name for bold.
+// Most important first. Author lists exactly as published. `me` marks Varshith's name for bold.
 
 export const papers: Paper[] = [
-  {
-    id: 'terrain',
-    title: 'Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment',
-    authors: ['S. V. Paluru', 'S. Patil', 'A. Singh', 'Y. S. Patel', 'P. Ranjan'],
-    me: 0,
-    venue: 'MINDS Workshop @ COMSNETS 2027',
-    status: 'Accepted',
-    // TODO(Varshith): add the PDF (paper/comsnets_2027/manuscript.pdf) once you approve posting it.
-    links: [{ label: 'Code', href: repoUrl('terracast'), external: true }],
-    bibtex: `@inproceedings{paluru2027terrain,
-  title     = {Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment},
-  author    = {Paluru, Sai Varshith and Patil, S. and Singh, A. and Patel, Y. S. and Ranjan, P.},
-  booktitle = {MINDS Workshop at COMSNETS},
-  year      = {2027},
-  note      = {Accepted}
-}`,
-  },
   {
     id: 'waybill',
     title: 'Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime',
@@ -37,6 +20,23 @@ export const papers: Paper[] = [
   title     = {Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime},
   author    = {Paluru, Sai Varshith},
   booktitle = {AGENT Workshop at ICSE},
+  year      = {2027},
+  note      = {Accepted}
+}`,
+  },
+  {
+    id: 'terrain',
+    title: 'Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment',
+    authors: ['S. V. Paluru', 'S. Patil', 'A. Singh', 'Y. S. Patel', 'P. Ranjan'],
+    me: 0,
+    venue: 'MINDS Workshop @ COMSNETS 2027',
+    status: 'Accepted',
+    // TODO(Varshith): add the PDF (paper/comsnets_2027/manuscript.pdf) once you approve posting it.
+    links: [{ label: 'Code', href: repoUrl('terracast'), external: true }],
+    bibtex: `@inproceedings{paluru2027terrain,
+  title     = {Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment},
+  author    = {Paluru, Sai Varshith and Patil, S. and Singh, A. and Patel, Y. S. and Ranjan, P.},
+  booktitle = {MINDS Workshop at COMSNETS},
   year      = {2027},
   note      = {Accepted}
 }`,
