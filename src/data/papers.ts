@@ -10,7 +10,7 @@ export const papers: Paper[] = [
     title: 'Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime',
     authors: ['S. V. Paluru'],
     me: 0,
-    venue: 'AGENT Workshop @ ICSE 2027',
+    venue: 'AGENT Workshop @ ICSE 2027 (CORE Ranking: A*)',
     status: 'Accepted',
     links: [
       { label: 'PDF', href: url('/papers/waybill.pdf') },
