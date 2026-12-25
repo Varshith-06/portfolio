@@ -19,6 +19,7 @@ const ASSETS = [
     'Crash_Testing_LLM_Agent_Recovery__Repeated_Calls__Wrong_Replies_and_the_Waybill_Runtime.pdf',
     'public/papers/waybill.pdf',
   ],
+  ['terracast', 'paper/comsnets_2027/manuscript.pdf', 'public/papers/terracast.pdf'],
   ['Vinu', 'results/wer_vs_rtfx.png', 'src/assets/vinu/wer_vs_rtfx.png'],
   ['matmul-gpu', 'results/exp1_ladder.png', 'src/assets/gpu/exp1_ladder.png'],
   ['matmul-gpu', 'results/exp2_coalescing.png', 'src/assets/gpu/exp2_coalescing.png'],

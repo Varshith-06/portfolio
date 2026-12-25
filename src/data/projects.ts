@@ -348,8 +348,10 @@ export const projects: Record<ProjectId, Project> = {
     },
     figure: 'terracast',
     caseStudy: true,
-    // TODO(Varshith): OK to post paper/comsnets_2027/manuscript.pdf before the camera-ready?
-    links: [{ label: 'Code', href: repoUrl('terracast'), external: true }],
+    links: [
+      { label: 'Code', href: repoUrl('terracast'), external: true },
+      { label: 'Paper', href: url('/papers/terracast.pdf') },
+    ],
   },
 };
 

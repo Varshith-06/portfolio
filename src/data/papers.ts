@@ -31,8 +31,10 @@ export const papers: Paper[] = [
     me: 0,
     venue: 'MINDS Workshop @ COMSNETS 2027',
     status: 'Accepted',
-    // TODO(Varshith): add the PDF (paper/comsnets_2027/manuscript.pdf) once you approve posting it.
-    links: [{ label: 'Code', href: repoUrl('terracast'), external: true }],
+    links: [
+      { label: 'PDF', href: url('/papers/terracast.pdf') },
+      { label: 'Code', href: repoUrl('terracast'), external: true },
+    ],
     bibtex: `@inproceedings{paluru2027terrain,
   title     = {Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment},
   author    = {Paluru, Sai Varshith and Patil, S. and Singh, A. and Patel, Y. S. and Ranjan, P.},

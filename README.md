@@ -51,7 +51,6 @@ placeholders until they are decided.
 - [ ] Pick the final hero line — `src/data/site.ts`
 - [ ] Confirm the status line: roles, season, remote or on-site — `src/data/site.ts`
 - [ ] Terracast: exact project months — `src/data/projects.ts`
-- [ ] Terracast: OK to post the COMSNETS manuscript PDF before camera-ready? — `src/data/projects.ts`, `src/data/papers.ts`
 - [ ] Vinu: is the fine-tuned model on Hugging Face? — `src/data/projects.ts`
 - [ ] Entity matching: make the `amlc` repo public, or keep its More work row without a link — `src/data/more-work.ts`
 - [ ] Timeout: move the demo to HTTPS, or drop the link — `src/data/more-work.ts`

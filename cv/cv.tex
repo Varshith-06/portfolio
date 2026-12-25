@@ -66,7 +66,7 @@ Flipkart GRiD 8.0: top 150 of 165,728 (top 0.1\%) $|$ Amazon ML Challenge 2026: 
 \section{PUBLICATIONS}
 \begin{bullets}
   \item \textbf{S. V. Paluru}. \textit{Crash Testing LLM Agent Recovery: Repeated Calls, Wrong Replies and the Waybill Runtime.} AGENT Workshop @ ICSE 2027 (CORE Ranking: A*) (accepted; sole author). \site{papers/waybill.pdf}{[PDF]} \gh{Waybill}{[Code]}
-  \item \textbf{S. V. Paluru}, S. Patil, A. Singh, Y. S. Patel, P. Ranjan. \textit{Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment.} MINDS Workshop @ COMSNETS 2027 (accepted). \gh{terracast}{[Code]}
+  \item \textbf{S. V. Paluru}, S. Patil, A. Singh, Y. S. Patel, P. Ranjan. \textit{Modeling Terrain-Vehicle Interaction for Off-Road Mobility Assessment.} MINDS Workshop @ COMSNETS 2027 (accepted). \site{papers/terracast.pdf}{[PDF]} \gh{terracast}{[Code]}
   \item \textbf{S. V. Paluru}, H. Chadalavada. \textit{Affordance Is Not Adoption: Judge-Free Evaluation of Social Behaviour in Multi-Agent LLM Poker.} Preprint, 2026. \site{papers/bluffhouse.pdf}{[PDF]} \gh{bluffhouse}{[Code]}
 \end{bullets}
 
@@ -113,7 +113,7 @@ Flipkart GRiD 8.0: top 150 of 165,728 (top 0.1\%) $|$ Amazon ML Challenge 2026: 
   \item Exported to CTranslate2: 2.2\x{} faster on GPU, and INT8 runs at \textbf{3.9\x{} real time on a laptop CPU} in 308 MB with no WER loss; traced a 10-point WER drop to the runtime silently capping output at half length.
 \end{bullets}
 
-\entry{Terracast: Forecasting Off-Road Trafficability}{PyTorch, LightGBM, ERA5-Land; \gh{terracast}{GitHub}}{2026}
+\entry{Terracast: Forecasting Off-Road Trafficability}{PyTorch, LightGBM, ERA5-Land; \gh{terracast}{GitHub}, \site{papers/terracast.pdf}{paper}}{2026}
 \begin{bullets}
   \item Derived GO / SLOW-GO / NO-GO terrain for 5 vehicle classes from 11 years of daily weather, via soil moisture and soil strength, using 128 causal features.
   \item Compared 22 forecasting models, from ARIMAX to LSTM, GRU, TCN, N-BEATS and TFT; a GRU--Ridge hybrid forecasts soil strength 1--7 days ahead at \textbf{R\textsuperscript{2} 0.922}, second only to the TFT with a sixth of its parameters.
