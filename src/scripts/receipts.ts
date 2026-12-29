@@ -1,11 +1,13 @@
 // <receipt-num>: a number with a receipt. Without JS it is a link to the
-// file. With JS the link becomes a button that opens a small popover,
+// file. With JS that same link acts as a button that opens a small popover,
 // styled like a thermal-paper receipt:
 //
 //   RECEIPT
 //   Vinu · results/wer.csv
 //   row: lora-4k · test_fleurs · norm_te
 //   open on GitHub ↗
+//
+// Ctrl, Cmd, Shift and middle clicks still open the file itself.
 //
 // Opens on hover (fine pointers), keyboard focus or tap. Closes on Esc,
 // outside click or blur. The popover sits right after its button in the
@@ -24,7 +26,7 @@ const ARROW =
   '<svg width="0.85em" height="0.85em" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
 
 class ReceiptNum extends HTMLElement {
-  private btn: HTMLButtonElement | null = null;
+  private btn: HTMLAnchorElement | null = null;
   private pop: HTMLElement | null = null;
   private href = '';
   private hoverTimer = 0;
@@ -33,14 +35,24 @@ class ReceiptNum extends HTMLElement {
 
   connectedCallback(): void {
     if (this.btn) return;
-    // The button is rendered on the server (hidden without JS), so wiring it
-    // up changes nothing on the page and costs no layout.
-    const btn = this.querySelector<HTMLButtonElement>(':scope > button.rnum__btn');
+    // Only attributes change here, so wiring it up costs no layout.
+    const btn = this.querySelector<HTMLAnchorElement>(':scope > a.rnum__link');
     if (!btn) return;
     this.href = this.dataset.href ?? '';
     this.btn = btn;
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', this.dataset.label ?? '');
+    btn.removeAttribute('title'); // the popover says the same
 
+    // Enter clicks a link by itself; a button also answers to Space.
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== ' ') return;
+      e.preventDefault();
+      btn.click();
+    });
     btn.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
       if (this.pop && this.pinned) this.close(false);
       else {

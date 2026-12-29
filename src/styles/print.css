@@ -60,7 +60,6 @@
   .replay,
   iframe,
   .receipt,
-  .rnum__src,
   .cs__back,
   .cs__toc,
   .cs__margin,
@@ -465,11 +464,18 @@
     content: none !important;
   }
 
-  .rnum__btn,
   .rnum__link,
-  .rnum__btn .num__value,
   .rnum__link .num__value {
     text-decoration: none !important;
+  }
+
+  /* Printed text wraps inside a long receipt, whatever the screen does. */
+  .rnum__link {
+    display: inline !important;
+  }
+
+  .fn-ref::before {
+    content: attr(data-n);
   }
 
   .fn-ref {

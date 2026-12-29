@@ -1,17 +1,18 @@
 ---
 // Wraps any content (a number, or the word "src") in a receipt.
-// Both forms are rendered on the server, and the `js` class (set in <head>
-// before first paint) picks one, so nothing is rewritten after paint:
-//  - without JavaScript: a plain link to the file, with a small "src" mark;
-//  - with JavaScript: a button that <receipt-num> wires to a popover
-//    styled like a thermal-paper receipt.
-// In print it becomes a numbered footnote.
+// The content is in the HTML once, as a link to the file, so scrapers that
+// ignore CSS read each number once. The extras are drawn by CSS:
+//  - without JavaScript: a small "src" mark after the link;
+//  - with JavaScript: <receipt-num> turns the link into a button that opens
+//    a popover styled like a thermal-paper receipt (attributes only, so
+//    nothing moves after paint);
+//  - in print: a footnote number, filled in at build time.
 import type { Receipt } from '../data/types';
 
 interface Props {
   receipt: Receipt;
   class?: string;
-  /** Hide the no-JS "src" superscript (when the content already says "src"). */
+  /** Hide the no-JS "src" mark (when the content already says "src"). */
   bare?: boolean;
 }
 
@@ -28,14 +29,12 @@ const text = inner
 ---
 
 <receipt-num
-  class:list={['rnum', cls]}
+  class:list={['rnum', bare && 'rnum--bare', cls]}
   data-repo={receipt.repo}
   data-path={receipt.path}
   data-note={receipt.note}
   data-href={receipt.url}
-  ><a class="rnum__link" href={receipt.url} title={`Source: ${label}`} data-nojs-only
-    ><Fragment set:html={inner} />{!bare && <sup class="rnum__src">src</sup>}</a
-  ><button type="button" class="rnum__btn" aria-expanded="false" aria-label={`${text}: show source`} data-js-only
-    ><Fragment set:html={inner} /></button
+  data-label={`${text}: show source`}
+  ><a class="rnum__link" href={receipt.url} title={`Source: ${label}`}><Fragment set:html={inner} /></a
   ><sup class="fn-ref" data-fn={receipt.url} data-fn-label={label}></sup></receipt-num
 >

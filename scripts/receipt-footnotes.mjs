@@ -4,7 +4,9 @@
 // placeholders. After the build, this walks every HTML file in DOM order,
 // numbers each distinct receipt (the same receipt twice shares a number),
 // and fills <ol data-fn-list> at the end of the page. The list is shown only
-// in print, where receipts become numbered footnotes.
+// in print, where receipts become numbered footnotes. The number goes in
+// data-n and print.css draws it: as text it would run into the sentence for
+// anything that reads the HTML without CSS ("10 6 agents per table").
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +29,7 @@ export function numberReceipts(html) {
     const key = `${href}|${label}`;
     if (!seen.has(key)) seen.set(key, { n: seen.size + 1, href, label });
     const { n } = seen.get(key);
-    return `<sup class="fn-ref" aria-hidden="true">${n}</sup>`;
+    return `<sup class="fn-ref" data-n="${n}" aria-hidden="true"></sup>`;
   });
   if (!LIST.test(out)) return out;
   const items = [...seen.values()]

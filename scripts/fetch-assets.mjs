@@ -1,6 +1,8 @@
 // Pull figures, paper PDFs and the Bluffhouse replay from the public repos.
 // Run once (npm run fetch:assets) and commit the results, so the build never
 // depends on GitHub. Pass --force to download files that already exist.
+// The bluffhouse and terracast PDFs carry no title or author in their repos;
+// both were added to the copies here, so --force would lose them.
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

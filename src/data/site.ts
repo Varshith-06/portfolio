@@ -13,7 +13,10 @@ export const chosenHeroLine: string = heroLines[0];
 export const site = {
   name: 'Sai Varshith Paluru',
   title: 'Sai Varshith Paluru — ML research and engineering',
-  description: chosenHeroLine,
+  /** Search results, link previews and structured data. Facts, not the hero
+   *  line; keep the paper count in step with papers.ts. */
+  description:
+    'Math & Computing undergrad at ABV-IIITM Gwalior with two accepted papers, on LLM agents and terrain forecasting. Looking for summer 2027 ML internships.',
   ogAlt: 'Sai Varshith Paluru: ML research and engineering. Four headline numbers, each with a receipt.',
 
   email: 'saivarshith2006@gmail.com',

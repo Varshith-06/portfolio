@@ -102,6 +102,7 @@ const ogImage = new URL(url('/og.png'), Astro.site).href;
       import '../scripts/client';
     </script>
     <ClientRouter />
+    <slot name="head" />
   </head>
   <body>
     <div id="top-sentinel" aria-hidden="true"></div>

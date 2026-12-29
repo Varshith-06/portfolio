@@ -12,10 +12,12 @@ import Toolbox from './Toolbox.astro';
 import { home, sectionMeta } from '../data/home';
 import { projects } from '../data/projects';
 import { papers } from '../data/papers';
-import { chosenHeroLine, site } from '../data/site';
+import { site } from '../data/site';
+import { homeStructuredData } from '../data/structured';
 ---
 
-<Base home title={site.title} description={chosenHeroLine}>
+<Base home title={site.title} description={site.description}>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(homeStructuredData).replace(/</g, '\\u003c')} />
   <div class="wrap home">
     <Hero />
     {

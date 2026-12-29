@@ -62,8 +62,7 @@ receipt-num {
   display: inline;
 }
 
-.rnum__link,
-.rnum__btn {
+.rnum__link {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-style: dotted;
@@ -72,27 +71,19 @@ receipt-num {
   text-underline-offset: 0.2em;
 }
 
-.rnum__btn {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: inherit;
-  cursor: pointer;
+/* With JS the link acts as a button, and wraps like one: as a unit. */
+.js .rnum__link {
+  display: inline-block;
 }
 
-.rnum__btn:hover,
-.rnum__btn[aria-expanded='true'] {
+.js .rnum__link:hover,
+.rnum__link[aria-expanded='true'] {
   text-decoration-style: solid;
 }
 
 /* Number values are inline-blocks (so count-ups can hold their width), and
    an underline does not reach into an inline-block: draw it on the value. */
-.rnum__link .num__value,
-.rnum__btn .num__value {
+.rnum__link .num__value {
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-color: var(--signal);
@@ -100,12 +91,16 @@ receipt-num {
   text-underline-offset: 0.2em;
 }
 
-.rnum__btn:hover .num__value,
-.rnum__btn[aria-expanded='true'] .num__value {
+.js .rnum__link:hover .num__value,
+.rnum__link[aria-expanded='true'] .num__value {
   text-decoration-style: solid;
 }
 
-.rnum__src {
+/* Without JS, a small "src" mark. The empty alt text keeps it out of the
+   link's name, and it is not in the HTML, where it would read as content. */
+html:not(.js) .rnum:not(.rnum--bare) .rnum__link::after {
+  content: 'src';
+  content: 'src' / '';
   margin-left: 0.12em;
   font-family: var(--font-mono);
   font-size: 0.55em;
@@ -116,13 +111,12 @@ receipt-num {
   line-height: 0;
 }
 
-.num .rnum__src {
+html:not(.js) .num .rnum:not(.rnum--bare) .rnum__link::after {
   font-size: 0.4em;
 }
 
 /* Small receipt tags: "src", "data", "receipt" */
-.rnum--tag .rnum__link,
-.rnum--tag .rnum__btn {
+.rnum--tag .rnum__link {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
@@ -818,8 +812,7 @@ receipt-num {
   line-height: 1.68;
 }
 
-.rnum--prose .rnum__link,
-.rnum--prose .rnum__btn {
+.rnum--prose .rnum__link {
   font-family: var(--font-mono);
   font-size: 0.92em;
   font-weight: 500;
@@ -837,8 +830,7 @@ receipt-num {
   color: var(--ink-2);
 }
 
-.cs-source .rnum--tag .rnum__link,
-.cs-source .rnum--tag .rnum__btn {
+.cs-source .rnum--tag .rnum__link {
   text-transform: none;
   letter-spacing: 0.01em;
   overflow-wrap: anywhere;
