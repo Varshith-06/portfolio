@@ -28,6 +28,40 @@ export function applyTheme(t: Theme): void {
 
 /* ---------- theme ---------- */
 
+let revealing: ViewTransition | null = null;
+
+/** Switch themes with the new one spreading out in a circle from `from`
+ *  (the "theme change" rules in base.css). Switches at once where view
+ *  transitions are missing or motion is reduced. */
+function revealTheme(t: Theme, from: HTMLElement): void {
+  const root = document.documentElement;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root.getAttribute('data-theme') === t || calm || !document.startViewTransition) {
+    applyTheme(t);
+    return;
+  }
+  const b = from.getBoundingClientRect();
+  const x = b.left + b.width / 2;
+  const y = b.top + b.height / 2;
+  // To the farthest corner, plus a little: on phones the picture also
+  // covers the strip under the address bar.
+  const r = 1.1 * Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  root.style.setProperty('--reveal-x', `${x}px`);
+  root.style.setProperty('--reveal-y', `${y}px`);
+  root.style.setProperty('--reveal-r', `${r}px`);
+  root.setAttribute('data-theme-change', '');
+
+  const vt = document.startViewTransition(() => applyTheme(t));
+  revealing = vt;
+  vt.ready.catch(() => {}); // cut short by a second click or a page change
+  void vt.finished.finally(() => {
+    if (revealing !== vt) return; // a newer switch is still running
+    revealing = null;
+    root.removeAttribute('data-theme-change');
+    for (const p of ['--reveal-x', '--reveal-y', '--reveal-r']) root.style.removeProperty(p);
+  });
+}
+
 /** Day | Night. The highlight comes from CSS (data-theme); this keeps
  *  aria-pressed in step and stores the choice. */
 class ThemeToggle extends HTMLElement {
@@ -48,7 +82,7 @@ class ThemeToggle extends HTMLElement {
       } catch {
         /* private mode: the choice lasts for this page only */
       }
-      applyTheme(next);
+      revealTheme(next, btn!);
     });
   }
 }
