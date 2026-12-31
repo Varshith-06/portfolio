@@ -2,6 +2,8 @@
 // BibTeX copy button, the more-work filter, and the lazy replay frame. Each
 // upgrades markup that already works (or reads) without JS.
 
+import { Eclipse, eclipseReady, warmEclipse } from './eclipse';
+
 const KEY_THEME = 'theme';
 const THEME_COLOR = { light: '#F3F0E8', dark: '#0E1013' } as const;
 
@@ -29,36 +31,39 @@ export function applyTheme(t: Theme): void {
 /* ---------- theme ---------- */
 
 let revealing: ViewTransition | null = null;
+let presses = 0;
 
-/** Switch themes with the new one spreading out in a circle from `from`
- *  (the "theme change" rules in base.css). Switches at once where view
- *  transitions are missing or motion is reduced. */
-function revealTheme(t: Theme, from: HTMLElement): void {
+/** Switch themes with a moon or sun that leaves `from` and bursts over the
+ *  page (eclipse.ts, and "Theme change" in base.css). Switches at once where
+ *  view transitions are missing or motion is reduced. */
+async function revealTheme(t: Theme, from: HTMLElement): Promise<void> {
+  const press = ++presses;
   const root = document.documentElement;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (root.getAttribute('data-theme') === t || calm || !document.startViewTransition) {
     applyTheme(t);
     return;
   }
+  await eclipseReady(t === 'dark');
+  if (press !== presses) return; // pressed again meanwhile
   const b = from.getBoundingClientRect();
-  const x = b.left + b.width / 2;
-  const y = b.top + b.height / 2;
-  // To the farthest corner, plus a little: on phones the picture also
-  // covers the strip under the address bar.
-  const r = 1.1 * Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  root.style.setProperty('--reveal-x', `${x}px`);
-  root.style.setProperty('--reveal-y', `${y}px`);
-  root.style.setProperty('--reveal-r', `${r}px`);
+  const show = new Eclipse(b.left + b.width / 2, b.top + b.height / 2, t === 'dark');
   root.setAttribute('data-theme-change', '');
 
-  const vt = document.startViewTransition(() => applyTheme(t));
+  const vt = document.startViewTransition(() => {
+    applyTheme(t);
+    show.mount();
+  });
   revealing = vt;
-  vt.ready.catch(() => {}); // cut short by a second click or a page change
+  vt.ready.then(
+    () => show.play(),
+    () => {}, // cut short by a second press or a page change
+  );
   void vt.finished.finally(() => {
+    show.done();
     if (revealing !== vt) return; // a newer switch is still running
     revealing = null;
     root.removeAttribute('data-theme-change');
-    for (const p of ['--reveal-x', '--reveal-y', '--reveal-r']) root.style.removeProperty(p);
   });
 }
 
@@ -73,6 +78,13 @@ class ThemeToggle extends HTMLElement {
       const on = String(b.dataset.setTheme === current);
       if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
     }
+    for (const sign of ['pointerenter', 'pointerdown', 'focusin']) {
+      this.addEventListener(
+        sign,
+        () => warmEclipse(document.documentElement.getAttribute('data-theme') !== 'dark'),
+        { passive: true },
+      );
+    }
     this.addEventListener('click', (e) => {
       const btn = (e.target as Element).closest<HTMLButtonElement>('[data-set-theme]');
       const next = btn?.dataset.setTheme;
@@ -82,7 +94,7 @@ class ThemeToggle extends HTMLElement {
       } catch {
         /* private mode: the choice lasts for this page only */
       }
-      revealTheme(next, btn!);
+      void revealTheme(next, btn!);
     });
   }
 }
