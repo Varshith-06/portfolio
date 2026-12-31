@@ -143,7 +143,7 @@ const roll: Move = (p) => {
   animate(p, 'new', { transform: [`translateY(${101 * up}%)`, 'none'] });
 };
 
-/** Pushed out sideways by the new one. */
+/** Pushed out sideways by the new one. Neighbours go opposite ways. */
 const push: Move = (p) => {
   const dir = p.i % 2 ? 1 : -1;
   animate(p, 'group', { overflow: ['clip', 'clip'] });
@@ -151,22 +151,14 @@ const push: Move = (p) => {
   animate(p, 'new', { transform: [`translateX(${-101 * dir}%)`, 'none'] });
 };
 
-/** Two faces of one sheet: the old turns edge-on, then the new turns in. */
-function turn(p: Part, axis: 'X' | 'Y', dir: number, depth: number): void {
-  const t = (deg: number) => `perspective(${depth}px) rotate${axis}(${deg}deg)`;
+/** A small flap falls, as on a departures board: the old one turns edge-on,
+ *  then the new one turns in. */
+const flap: Move = (p) => {
+  const t = (deg: number) => `perspective(500px) rotateX(${deg}deg)`;
   const half = p.ms / 2;
-  animate(p, 'old', { transform: [t(0), t(90 * dir)] }, { duration: half, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' });
-  animate(p, 'new', { transform: [t(-90 * dir), t(0)] }, { duration: half, delay: p.at + half, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1.15)' });
-}
-
-/** A big card turns over. */
-const flip: Move = (p) => turn(p, 'Y', p.i % 2 ? 1 : -1, 1600);
-
-/** A plate tips over backwards. */
-const tip: Move = (p) => turn(p, 'X', 1, 1300);
-
-/** A small flap falls, as on a departures board. */
-const flap: Move = (p) => turn(p, 'X', -1, 500);
+  animate(p, 'old', { transform: [t(0), t(-90)] }, { duration: half, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' });
+  animate(p, 'new', { transform: [t(90), t(0)] }, { duration: half, delay: p.at + half, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1.15)' });
+};
 
 /** An old screen switched off and on. */
 const crt: Move = (p) => {
@@ -183,8 +175,9 @@ const crt: Move = (p) => {
 
 /* ---------- who does what ---------- */
 
-/** Selector, move, lag behind the edge in ms (below 0: ahead), length in ms. */
-const PARTS: [string, Move, number, number][] = [
+/** Selector, move, lag behind the edge in ms (below 0: ahead), length in ms,
+ *  and the least time between the starts of two of them, if it matters. */
+const PARTS: [string, Move, number, number, number?][] = [
   ['.hdr', iris, -9999, 620], // starts with the press
   // Home
   ['.hero__name', blinds, 20, 780],
@@ -196,14 +189,14 @@ const PARTS: [string, Move, number, number][] = [
   ['.sec__margin', mosaic, 80, 560],
   ['.sec__title', roll, -80, 520],
   ['.paper', push, 60, 620],
-  ['.card', flip, 40, 820],
+  ['.card', push, 40, 760, 180],
   ['.ledger__row', shutter, 60, 600],
   ['.mw__row', flap, 60, 560],
   ['.ps', crt, 80, 760],
   ['.hon__col', shutter, 60, 640],
   ['.foot', mosaic, -40, 760],
   // Case studies
-  ['.cs__head', tip, 0, 760],
+  ['.cs__head', push, 20, 720],
   ['.cs__toc', retype, 60, 620],
   ['.cs__lede', retype, 40, 700],
   ['.cs__sheet', diamond, 40, 680],
@@ -212,7 +205,7 @@ const PARTS: [string, Move, number, number][] = [
   ['.cs__body > p:not(.cs-source)', retype, 60, 560],
   ['.cs-source', push, 120, 460],
   ['.cs__body > :is(ul, ol, pre, .table-scroll)', shutter, 60, 620],
-  ['.cs__next', tip, 40, 640],
+  ['.cs__next', push, 40, 620],
 ];
 
 /** The first solid colour behind an element. */
@@ -273,7 +266,8 @@ export class ThemeShow {
 
   /** Name the parts on screen, before the old pictures are taken. */
   before(): void {
-    for (const [selector, move, lag, ms] of PARTS) {
+    for (const [selector, move, lag, ms, gap = 0] of PARTS) {
+      const kind: Part[] = [];
       let i = 0;
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         const box = el.getBoundingClientRect();
@@ -281,8 +275,11 @@ export class ThemeShow {
         // Its middle, as far as it can be seen.
         const y = (Math.max(0, box.top) + Math.min(this.h, box.bottom)) / 2;
         const at = Math.max(0, this.reaches(box.left + box.width / 2, y) + lag + (Math.random() - 0.35) * 200);
-        this.parts.push({ name: '', el, box, move, at, ms, i: i++, was: ground(el), is: '', press: { x: this.x, y: this.y }, running: this.running });
+        kind.push({ name: '', el, box, move, at, ms, i: i++, was: ground(el), is: '', press: { x: this.x, y: this.y }, running: this.running });
       }
+      kind.sort((a, b) => a.at - b.at);
+      for (let n = 1; n < kind.length; n++) kind[n]!.at = Math.max(kind[n]!.at, kind[n - 1]!.at + gap);
+      this.parts.push(...kind);
     }
     this.parts.sort((a, b) => a.at - b.at).splice(MOST);
     // Everything above only reads, and this only writes, so the page's styles
