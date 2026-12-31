@@ -1,7 +1,7 @@
-// The light of the Day | Night sweep (theme-show.ts): a burning edge that
-// crosses the page, dusk colours going into the night and sunrise colours
-// coming out of it, with stars or embers behind it. Drawn with WebGL on a
-// canvas above the page. Without WebGL the sweep still runs, unlit.
+// The light of the Day | Night sweep (theme-show.ts): a thin bright line that
+// crosses the page. Going into the night it leaves stars behind; coming out
+// of it, it wipes them away. Drawn with WebGL on a canvas above the page.
+// Without WebGL the sweep still runs, unlit.
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -13,17 +13,12 @@ export const smooth = (lo: number, hi: number, v: number) => {
 /** The edge is an arc around a point off the screen, `r` away from it. */
 export type Edge = { x: number; y: number; r: number };
 
-/** The edge's ripple at an angle, in pixels. The shader has the same line. */
-export const ripple = (a: number, t: number, seed: number) =>
-  16 * Math.sin(15 * a + seed + t * 2.1) + 10 * Math.sin(37 * a - seed * 2 - t * 3) + 6 * Math.sin(83 * a + seed * 3 + t * 4.3);
-
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 // Distances are CSS pixels. `s` is the distance outside the edge. Compiled
 // once per direction, with NIGHT 1 or 0, so a press only waits for its half.
 const FRAG = `
 precision highp float;
-uniform sampler2D uNoise;
 uniform vec2 uRes, uC;
 uniform float uScale, uR, uT, uIn, uTail, uSeed;
 vec3 col = vec3(0.);
@@ -31,10 +26,6 @@ float al = 0.;
 
 void over(vec3 c, float a) { a = clamp(a, 0., 1.); col = mix(col, c, a); al = mix(al, 1., a); }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float fbm(vec2 p) { return texture2D(uNoise, p / 16.).r; }
-float ripple(float a) {
-  return 16. * sin(15. * a + uSeed + uT * 2.1) + 10. * sin(37. * a - uSeed * 2. - uT * 3.) + 6. * sin(83. * a + uSeed * 3. + uT * 4.3);
-}
 // A point of light with four thin spikes.
 float glint(vec2 v, float size, float arm) {
   float g = exp(-dot(v, v) / (size * size));
@@ -60,65 +51,41 @@ float meteor(vec2 P, vec2 from, float start, float len) {
   return sin(k * 3.1416) * tail * tail * exp(-side / (.6 + 1.6 * tail));
 }
 
+float sky(vec2 P) {
+  return stars(P, 46., .42, 1.05, 1.5) * .75 + stars(P + 31., 118., .5, 1.5, 7.) + stars(P + 77., 290., .55, 2.3, 24.) * 1.3;
+}
+
 void main() {
   vec2 P = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
   vec2 view = uRes / uScale;
-  vec2 v = P - uC;
-  float d = length(v), a = atan(v.y, v.x);
-  vec2 n = v / max(d, .001);
-  float s = d - uR - ripple(a);
+  float s = length(P - uC) - uR;
+  float st = 0.;
 
-  // Streamers: noise that is steady along each ray and drifts slowly.
-  float warp = fbm(P * .006 + vec2(0., -uT * .5));
-  float ray = smoothstep(.22, .8, fbm(n * 72. + warp * 1.6 - uSeed - uT * .3));
-  float reach = clamp(length(view) * .3, 240., 470.);
-
+#if NIGHT
   if (s > 0.) {
-#if NIGHT
-    // Dusk rides ahead of the edge, and the day dims a little under it.
-    over(vec3(.10, .055, .20), .34 * uIn * exp(-s / (reach * 1.3)));
-    float x = s / (reach * (.3 + 1.15 * ray));
-    vec3 c = mix(vec3(1., .95, .80), vec3(1., .70, .26), smoothstep(0., .14, x));
-    c = mix(c, vec3(.96, .33, .20), smoothstep(.12, .38, x));
-    c = mix(c, vec3(.62, .17, .58), smoothstep(.34, .68, x));
-    c = mix(c, vec3(.22, .13, .50), smoothstep(.62, 1., x));
-    over(c, uIn * pow(clamp(1. - x, 0., 1.), 1.35));
-#else
-    // Sunrise over a dark page: light adds up.
-    float x = s / (reach * 1.4 * (.3 + 1.1 * ray));
-    vec3 c = mix(vec3(1., .93, .72), vec3(1., .64, .20), smoothstep(0., .22, x));
-    c = mix(c, vec3(.93, .27, .22), smoothstep(.2, .55, x));
-    c = mix(c, vec3(.30, .16, .52), smoothstep(.5, 1., x));
-    over(c, uIn * .92 * pow(clamp(1. - x, 0., 1.), 1.6));
-    col += uIn * vec3(.95, .50, .20) * .3 * exp(-s / reach);
-#endif
+    // The day dims a little just before the line gets there.
+    over(vec3(.05, .07, .16), .3 * uIn * exp(-s / 90.));
   } else {
-    float in_ = -s;
-#if NIGHT
-    col += uIn * vec3(.30, .46, 1.) * .75 * exp(-in_ / 80.);
-    // Stars catch fire as the edge passes them.
-    float st = stars(P, 46., .42, 1.05, 1.5) * .75 + stars(P + 31., 118., .5, 1.5, 7.) + stars(P + 77., 290., .55, 2.3, 24.) * 1.3;
-    st *= 1. + 2.6 * exp(-in_ / 110.);
-    st += 1.5 * meteor(P, view * vec2(.86, .10), .75, 260.) + 1.1 * meteor(P, view * vec2(.52, .04), 1.3, 190.);
+    col += uIn * vec3(.30, .46, 1.) * .55 * exp(s / 70.);
+    // Stars light up as the line passes them.
+    st = sky(P) * (1. + 2.6 * exp(s / 110.));
+    st += 1.5 * meteor(P, view * vec2(.86, .10), .6, 260.) + 1.1 * meteor(P, view * vec2(.52, .04), 1.1, 190.);
     st *= uTail;
-    col += mix(vec3(.70, .82, 1.), vec3(1., .90, .74), hash(floor(P / 118.))) * st;
-    al = max(al, min(st, 1.) * .6);
-    // A breath of aurora behind the edge.
-    float au = fbm(vec2(P.x * .006 + warp * 1.4, P.y * .0016 - uT * .35));
-    col += uTail * smoothstep(.45, .85, au) * exp(-in_ / 420.) * mix(vec3(.10, .55, .48), vec3(.34, .22, .78), warp) * .55;
-#else
-    over(vec3(1., .74, .30), .85 * uIn * exp(-in_ / 120.) * (.55 + .45 * ray));
-    // Embers drift up from where it burned.
-    vec2 Q = P + vec2(sin(uT * 1.4 + P.y * .01) * 8., uT * 46.);
-    float em = stars(Q, 74., .4, 1.7, 4.) + stars(Q * 1.02 + 51., 190., .5, 2.6, 15.);
-    over(mix(vec3(.93, .47, .06), vec3(1., .72, .16), hash(floor(Q / 74.))), em * uTail * (.55 + 1.6 * exp(-in_ / 200.)));
-#endif
   }
+#else
+  if (s > 0.) {
+    // First light on a dark page, with the last stars still out.
+    col += uIn * vec3(.62, .74, 1.) * .42 * exp(-s / 90.);
+    st = sky(P) * uIn;
+  } else {
+    over(vec3(1.), .7 * uIn * exp(s / 60.));
+  }
+#endif
+  col += mix(vec3(.70, .82, 1.), vec3(1., .95, .88), hash(floor(P / 118.))) * st;
+  al = max(al, min(st, 1.) * .6);
 
-  // The edge itself, white hot, with a little colour split on either side.
-  float w = 3.6;
-  over(vec3(1., .985, .94), uIn * exp(-abs(s) / w));
-  col += uIn * (NIGHT == 1 ? .5 : .15) * vec3(exp(-abs(s - w * 2.4) / w), exp(-abs(s) / w) * .3, exp(-abs(s + w * 2.4) / w));
+  // The line itself.
+  over(vec3(1.), uIn * exp(-abs(s) / 2.6));
 
   gl_FragColor = vec4(col, al);
 }`;
@@ -135,34 +102,6 @@ type Stage = {
 
 let stage: Stage | null | undefined; // undefined: not tried yet; null: no WebGL
 
-/** Four octaves of value noise that tile, so the shader reads one texel
- *  where it would have to compute (and compile) all of them. */
-function noiseTexture(size = 256, cells = 16): Uint8Array {
-  const out = new Uint8Array(size * size);
-  const sum = new Float32Array(size * size);
-  for (let o = 0, amp = 0.5; o < 4; o++, amp /= 2) {
-    const n = cells << o;
-    const grid = Float32Array.from({ length: n * n }, () => Math.random());
-    const step = n / size;
-    for (let y = 0; y < size; y++) {
-      const gy = Math.floor(y * step);
-      const fy = smooth(0, 1, y * step - gy);
-      const r0 = gy * n;
-      const r1 = ((gy + 1) % n) * n;
-      for (let x = 0; x < size; x++) {
-        const gx = Math.floor(x * step);
-        const fx = smooth(0, 1, x * step - gx);
-        const g1 = (gx + 1) % n;
-        const top = mix(grid[r0 + gx]!, grid[r0 + g1]!, fx);
-        const bottom = mix(grid[r1 + gx]!, grid[r1 + g1]!, fx);
-        sum[y * size + x]! += amp * mix(top, bottom, fy);
-      }
-    }
-  }
-  for (let i = 0; i < out.length; i++) out[i] = sum[i]! * 255;
-  return out;
-}
-
 function openStage(): Stage | null {
   if (stage !== undefined) return stage;
   stage = null;
@@ -175,9 +114,6 @@ function openStage(): Stage | null {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, noiseTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   canvas.addEventListener('webglcontextlost', () => {
     canvas.remove();
     stage = undefined;
@@ -240,7 +176,7 @@ function useProgram(night: boolean): Uniforms | null {
   return program.u!;
 }
 
-const TAIL = { night: 1900, day: 1000 }; // stars, or embers, linger this long
+const TAIL = { night: 1700, day: 250 }; // the stars, or just the glow, linger this long
 let run = 0; // a newer light stops the one before it
 
 export class Light {
@@ -249,19 +185,19 @@ export class Light {
   private readonly h = window.innerHeight;
   private quality = 1;
   private lit = false;
+  private readonly seed = Math.random() * 6.28;
 
   private constructor(
     private readonly stage: Stage,
     private readonly u: Uniforms,
     private readonly night: boolean,
-    private readonly seed: number,
   ) {}
 
   /** Null without WebGL. Also puts out any light still burning. */
-  static make(night: boolean, seed: number): Light | null {
+  static make(night: boolean): Light | null {
     const u = useProgram(night);
     if (!u) run++;
-    return u ? new Light(stage!, u, night, seed) : null;
+    return u ? new Light(stage!, u, night) : null;
   }
 
   mount(): void {
@@ -324,7 +260,7 @@ export class Light {
     gl.uniform1f(u.uScale, canvas.height / this.h);
     gl.uniform1f(u.uR, e.r);
     gl.uniform1f(u.uT, ms / 1000);
-    gl.uniform1f(u.uIn, smooth(0, 220, ms));
+    gl.uniform1f(u.uIn, smooth(0, 160, ms) * tail);
     gl.uniform1f(u.uTail, tail);
     gl.uniform1f(u.uSeed, this.seed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

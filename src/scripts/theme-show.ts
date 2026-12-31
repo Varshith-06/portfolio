@@ -1,14 +1,15 @@
-// The Day | Night sweep. A burning edge comes in from the button's side of
+// The Day | Night sweep. A line of light comes in from the button's side of
 // the screen and crosses the page. The parts of the page don't wait for it:
-// each one changes in its own way and at its own moment, some just ahead of
-// the edge, most a little behind, so pieces of day hang on in the night.
+// each one changes in its own way and at its own moment, close to when the
+// line passes, so pieces of day hang on in the night.
 //
 // It is one view transition. The page is the root picture, clipped by the
 // edge. Each visible part in PARTS gets a name, and so a picture of its own,
 // which one of the moves below animates.
-import { type Edge, Light, clamp, mix, ripple, smooth } from './theme-light';
+import { type Edge, Light, clamp, mix, smooth } from './theme-light';
 
-const SWEEP = 1050; // ms for the edge to cross the screen
+const SWEEP = 850; // ms for the edge to cross the screen
+const CLOSE = 0.6; // how far apart parts start: 1 keeps pace with the edge, 0 is all at once
 const MOST = 44; // parts per sweep, nearest the edge first
 
 type Part = {
@@ -180,30 +181,30 @@ const crt: Move = (p) => {
 const PARTS: [string, Move, number, number, number?][] = [
   ['.hdr', iris, -9999, 620], // starts with the press
   // Home
-  ['.hero__name', blinds, 20, 780],
+  ['.hero__name', blinds, 40, 780],
   ['.hero__line, .hero__status', retype, 60, 620],
-  ['.hero__meta', retype, -60, 520],
-  ['.hero__actions > li', flap, 40, 480],
-  ['.hero__readouts', diamond, -120, 640],
-  ['.readout', roll, 240, 520],
-  ['.sec__margin', mosaic, 80, 560],
-  ['.sec__title', roll, -80, 520],
+  ['.hero__meta', retype, 30, 520],
+  ['.hero__actions > li', flap, 50, 480],
+  ['.hero__readouts', diamond, 0, 560],
+  ['.readout', roll, 130, 520],
+  ['.sec__margin', mosaic, 40, 560],
+  ['.sec__title', roll, 0, 520],
   ['.paper', push, 60, 620],
-  ['.card', push, 40, 760, 180],
+  ['.card', push, 40, 700, 90],
   ['.ledger__row', shutter, 60, 600],
   ['.mw__row', flap, 60, 560],
-  ['.ps', crt, 80, 760],
+  ['.ps', crt, 60, 700],
   ['.hon__col', shutter, 60, 640],
-  ['.foot', mosaic, -40, 760],
+  ['.foot', mosaic, 0, 700],
   // Case studies
   ['.cs__head', push, 20, 720],
   ['.cs__toc', retype, 60, 620],
   ['.cs__lede', retype, 40, 700],
   ['.cs__sheet', diamond, 40, 680],
   ['.cs__figure', mosaic, 40, 760],
-  ['.cs__body > h2, .cs__body > h3', roll, -60, 480],
+  ['.cs__body > h2, .cs__body > h3', roll, 0, 480],
   ['.cs__body > p:not(.cs-source)', retype, 60, 560],
-  ['.cs-source', push, 120, 460],
+  ['.cs-source', push, 60, 460],
   ['.cs__body > :is(ul, ol, pre, .table-scroll)', shutter, 60, 620],
   ['.cs__next', push, 40, 620],
 ];
@@ -221,7 +222,6 @@ let shows = 0;
 let latest: ThemeShow | null = null;
 
 export class ThemeShow {
-  private readonly seed = Math.random() * 6.28;
   private readonly w = window.innerWidth;
   private readonly h = window.innerHeight;
   private readonly light: Light | null;
@@ -237,7 +237,7 @@ export class ThemeShow {
     private readonly y: number,
     night: boolean,
   ) {
-    this.light = Light.make(night, this.seed);
+    this.light = Light.make(night);
     // The arc's centre: out past the button and far off the screen, so the
     // edge comes in from that side as one long, nearly straight front.
     const [dx, dy] = [x - this.w / 2, y - this.h / 2];
@@ -274,7 +274,7 @@ export class ThemeShow {
         if (!box.width || !box.height || box.bottom < 0 || box.top > this.h) continue;
         // Its middle, as far as it can be seen.
         const y = (Math.max(0, box.top) + Math.min(this.h, box.bottom)) / 2;
-        const at = Math.max(0, this.reaches(box.left + box.width / 2, y) + lag + (Math.random() - 0.35) * 200);
+        const at = Math.max(0, this.reaches(box.left + box.width / 2, y) * CLOSE + lag + Math.random() * 70);
         kind.push({ name: '', el, box, move, at, ms, i: i++, was: ground(el), is: '', press: { x: this.x, y: this.y }, running: this.running });
       }
       kind.sort((a, b) => a.at - b.at);
@@ -330,20 +330,8 @@ export class ThemeShow {
         /* no offset to read: the two already line up */
       }
     }
-    const { x, y } = this.from;
-    // Only the arc that can cross the screen, closed off at the centre.
-    const mid = Math.atan2(this.h / 2 - y, this.w / 2 - x);
-    const half = Math.asin((Math.hypot(this.w, this.h) / 2 + 80) / Math.hypot(this.h / 2 - y, this.w / 2 - x));
-    const clipPath = range(43, (i) => {
-      const ms = (i / 42) * SWEEP;
-      const { r } = this.edge(ms);
-      const arc = range(97, (j) => {
-        const a = mid + (j / 48 - 1) * half;
-        const d = r + ripple(a, ms / 1000, this.seed);
-        return `${(x + dx + d * Math.cos(a)).toFixed(1)}px ${(y + dy + d * Math.sin(a)).toFixed(1)}px`;
-      });
-      return `polygon(${(x + dx).toFixed(1)}px ${(y + dy).toFixed(1)}px,${arc.join(',')})`;
-    });
+    const at = `${(this.from.x + dx).toFixed(1)}px ${(this.from.y + dy).toFixed(1)}px`;
+    const clipPath = range(31, (i) => `circle(${this.edge((i / 30) * SWEEP).r.toFixed(1)}px at ${at})`);
     const sweep = root.animate({ clipPath }, { duration: SWEEP, fill: 'both', pseudoElement: '::view-transition-new(root)' });
     this.running.push(sweep);
 
