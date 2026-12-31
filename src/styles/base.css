@@ -474,9 +474,10 @@ html:not(.js) [data-js-only] {
 
 /* ---------- Theme change ---------- */
 
-/* Day | Night (eclipse.ts). data-theme-change is set while the view
-   transition runs. The new theme's picture starts fully clipped; the script
-   opens it, with the light drawn on a canvas above. */
+/* Day | Night (theme-show.ts). data-theme-change is set while the view
+   transition runs. The page's new picture starts fully clipped and the
+   script sweeps it open; the parts it names move on their own, above it,
+   and the light is a canvas above everything. */
 [data-theme-change]::view-transition-group(*),
 [data-theme-change]::view-transition-old(*),
 [data-theme-change]::view-transition-new(*) {
@@ -492,16 +493,9 @@ html:not(.js) [data-js-only] {
   display: none;
 }
 
-/* Clicks go through to the page, so a second press still counts. */
+/* Clicks go through to the page; elements.ts passes on those that miss. */
 [data-theme-change]::view-transition {
   pointer-events: none;
-}
-
-/* The page changes as one picture: the header, cards and rows, which have
-   names for page changes, stay in it, and colours don't fade on their own. */
-[data-theme-change] :not(.theme-fx) {
-  view-transition-name: none !important;
-  transition: none !important;
 }
 
 .theme-fx {

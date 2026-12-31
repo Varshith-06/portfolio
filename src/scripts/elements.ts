@@ -2,7 +2,8 @@
 // BibTeX copy button, the more-work filter, and the lazy replay frame. Each
 // upgrades markup that already works (or reads) without JS.
 
-import { Eclipse, eclipseReady, warmEclipse } from './eclipse';
+import { lightReady, warmLight } from './theme-light';
+import { ThemeShow } from './theme-show';
 
 const KEY_THEME = 'theme';
 const THEME_COLOR = { light: '#F3F0E8', dark: '#0E1013' } as const;
@@ -32,27 +33,32 @@ export function applyTheme(t: Theme): void {
 
 let revealing: ViewTransition | null = null;
 let presses = 0;
+let waiting: Theme | null = null; // pressed, but the light isn't ready yet
+let leaving = false; // a page change is under way
 
-/** Switch themes with a moon or sun that leaves `from` and bursts over the
- *  page (eclipse.ts, and "Theme change" in base.css). Switches at once where
+/** Switch themes with a sweep that comes in from the side of `from`
+ *  (theme-show.ts, and "Theme change" in base.css). Switches at once where
  *  view transitions are missing or motion is reduced. */
 async function revealTheme(t: Theme, from: HTMLElement): Promise<void> {
   const press = ++presses;
   const root = document.documentElement;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (root.getAttribute('data-theme') === t || calm || !document.startViewTransition) {
+  if (root.getAttribute('data-theme') === t || calm || leaving || !document.startViewTransition) {
     applyTheme(t);
     return;
   }
-  await eclipseReady(t === 'dark');
-  if (press !== presses) return; // pressed again meanwhile
+  waiting = t;
+  await lightReady(t === 'dark');
+  if (press !== presses) return; // pressed again meanwhile, or left the page
+  waiting = null;
   const b = from.getBoundingClientRect();
-  const show = new Eclipse(b.left + b.width / 2, b.top + b.height / 2, t === 'dark');
-  root.setAttribute('data-theme-change', '');
+  const show = new ThemeShow(b.left + b.width / 2, b.top + b.height / 2, t === 'dark');
+  show.before();
 
   const vt = document.startViewTransition(() => {
+    root.setAttribute('data-theme-change', '');
     applyTheme(t);
-    show.mount();
+    show.after();
   });
   revealing = vt;
   vt.ready.then(
@@ -66,6 +72,31 @@ async function revealTheme(t: Theme, from: HTMLElement): Promise<void> {
     root.removeAttribute('data-theme-change');
   });
 }
+
+// While the sweep runs, clicks miss the parts that move: Chrome and Safari
+// aim every one at <html>, Firefox at whatever is behind. End the sweep then,
+// and hand the click to what is really under the pointer.
+const CLICKABLE = 'a, button, summary, label, input';
+document.addEventListener('click', (e) => {
+  if (!revealing || e.detail > 1 || !(e.target instanceof Element) || e.target.closest(CLICKABLE)) return;
+  revealing.skipTransition();
+  document
+    .elementFromPoint(e.clientX, e.clientY)
+    ?.closest(CLICKABLE)
+    ?.dispatchEvent(new MouseEvent('click', e));
+});
+
+// A page change has a transition of its own, so the theme doesn't start one.
+document.addEventListener('astro:before-preparation', () => {
+  leaving = true;
+  if (!waiting) return;
+  presses++;
+  applyTheme(waiting);
+  waiting = null;
+});
+document.addEventListener('astro:page-load', () => {
+  leaving = false;
+});
 
 /** Day | Night. The highlight comes from CSS (data-theme); this keeps
  *  aria-pressed in step and stores the choice. */
@@ -81,7 +112,7 @@ class ThemeToggle extends HTMLElement {
     for (const sign of ['pointerenter', 'pointerdown', 'focusin']) {
       this.addEventListener(
         sign,
-        () => warmEclipse(document.documentElement.getAttribute('data-theme') !== 'dark'),
+        () => warmLight(document.documentElement.getAttribute('data-theme') !== 'dark'),
         { passive: true },
       );
     }
