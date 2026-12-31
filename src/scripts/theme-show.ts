@@ -1,25 +1,21 @@
 // The Day | Night sweep. A line of light comes in from the button's side of
-// the screen and crosses the page. The parts of the page don't wait for it:
-// each one changes in its own way and at its own moment, close to when the
-// line passes, so pieces of day hang on in the night.
+// the screen and crosses the page. Meanwhile the parts of the page change,
+// each in its own way but all together: they start with the line and finish
+// as it leaves.
 //
 // It is one view transition. The page is the root picture, clipped by the
 // edge. Each visible part in PARTS gets a name, and so a picture of its own,
 // which one of the moves below animates.
 import { type Edge, Light, clamp, mix, smooth } from './theme-light';
 
-const SWEEP = 850; // ms for the edge to cross the screen
-const CLOSE = 0.6; // how far apart parts start: 1 keeps pace with the edge, 0 is all at once
-const MOST = 44; // parts per sweep, nearest the edge first
+const SWEEP = 850; // ms for the line to cross the screen, and for every part to change
+const MOST = 44; // parts per sweep; the page's line changes any others
 
 type Part = {
   name: string;
   el: HTMLElement;
   box: DOMRect;
   move: Move;
-  /** When it starts, and how long it takes. */
-  at: number;
-  ms: number;
   /** Counts parts of the same kind, so neighbours can alternate. */
   i: number;
   /** The colour behind it, before and after. */
@@ -38,8 +34,7 @@ type Layer = 'group' | 'old' | 'new';
 function animate(p: Part, layer: Layer, frames: PropertyIndexedKeyframes | Keyframe[], opts: KeyframeAnimationOptions = {}): void {
   p.running.push(
     document.documentElement.animate(frames, {
-      delay: p.at,
-      duration: p.ms,
+      duration: SWEEP,
       easing: 'cubic-bezier(0.6, 0, 0.2, 1)',
       fill: 'both',
       ...opts,
@@ -156,57 +151,56 @@ const push: Move = (p) => {
  *  then the new one turns in. */
 const flap: Move = (p) => {
   const t = (deg: number) => `perspective(500px) rotateX(${deg}deg)`;
-  const half = p.ms / 2;
+  const half = SWEEP / 2;
   animate(p, 'old', { transform: [t(0), t(-90)] }, { duration: half, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' });
-  animate(p, 'new', { transform: [t(90), t(0)] }, { duration: half, delay: p.at + half, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1.15)' });
+  animate(p, 'new', { transform: [t(90), t(0)] }, { duration: half, delay: half, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1.15)' });
 };
 
 /** An old screen switched off and on. */
 const crt: Move = (p) => {
   const line = 'scale(1, 0.006)';
-  const half = p.ms / 2;
+  const half = SWEEP / 2;
   animate(p, 'old', { transform: ['none', line, 'scale(0, 0.006)'], filter: ['none', 'brightness(3)', 'brightness(5)'], offset: [0, 0.75, 1] }, { duration: half, easing: 'ease-in' });
   animate(
     p,
     'new',
     { transform: ['scale(0, 0.006)', line, 'none'], filter: ['brightness(5)', 'brightness(3)', 'none'], offset: [0, 0.25, 1] },
-    { duration: half, delay: p.at + half, easing: 'ease-out' },
+    { duration: half, delay: half, easing: 'ease-out' },
   );
 };
 
 /* ---------- who does what ---------- */
 
-/** Selector, move, lag behind the edge in ms (below 0: ahead), length in ms,
- *  and the least time between the starts of two of them, if it matters. */
-const PARTS: [string, Move, number, number, number?][] = [
-  ['.hdr', iris, -9999, 620], // starts with the press
+/** Selector and move. */
+const PARTS: [string, Move][] = [
+  ['.hdr', iris],
   // Home
-  ['.hero__name', blinds, 40, 780],
-  ['.hero__line, .hero__status', retype, 60, 620],
-  ['.hero__meta', retype, 30, 520],
-  ['.hero__actions > li', flap, 50, 480],
-  ['.hero__readouts', diamond, 0, 560],
-  ['.readout', roll, 130, 520],
-  ['.sec__margin', mosaic, 40, 560],
-  ['.sec__title', roll, 0, 520],
-  ['.paper', push, 60, 620],
-  ['.card', push, 40, 700, 90],
-  ['.ledger__row', shutter, 60, 600],
-  ['.mw__row', flap, 60, 560],
-  ['.ps', crt, 60, 700],
-  ['.hon__col', shutter, 60, 640],
-  ['.foot', mosaic, 0, 700],
+  ['.hero__name', blinds],
+  ['.hero__line, .hero__status', retype],
+  ['.hero__meta', retype],
+  ['.hero__actions > li', flap],
+  ['.hero__readouts', diamond],
+  ['.readout', roll],
+  ['.sec__margin', mosaic],
+  ['.sec__title', roll],
+  ['.paper', push],
+  ['.card', push],
+  ['.ledger__row', shutter],
+  ['.mw__row', flap],
+  ['.ps', crt],
+  ['.hon__col', shutter],
+  ['.foot', mosaic],
   // Case studies
-  ['.cs__head', push, 20, 720],
-  ['.cs__toc', retype, 60, 620],
-  ['.cs__lede', retype, 40, 700],
-  ['.cs__sheet', diamond, 40, 680],
-  ['.cs__figure', mosaic, 40, 760],
-  ['.cs__body > h2, .cs__body > h3', roll, 0, 480],
-  ['.cs__body > p:not(.cs-source)', retype, 60, 560],
-  ['.cs-source', push, 60, 460],
-  ['.cs__body > :is(ul, ol, pre, .table-scroll)', shutter, 60, 620],
-  ['.cs__next', push, 40, 620],
+  ['.cs__head', push],
+  ['.cs__toc', retype],
+  ['.cs__lede', retype],
+  ['.cs__sheet', diamond],
+  ['.cs__figure', mosaic],
+  ['.cs__body > h2, .cs__body > h3', roll],
+  ['.cs__body > p:not(.cs-source)', retype],
+  ['.cs-source', push],
+  ['.cs__body > :is(ul, ol, pre, .table-scroll)', shutter],
+  ['.cs__next', push],
 ];
 
 /** The first solid colour behind an element. */
@@ -256,32 +250,17 @@ export class ThemeShow {
     return { ...this.from, r: mix(this.from.r, this.to, 0.45 * k + 0.55 * smooth(0, 1, k)) };
   };
 
-  /** When the edge gets to a point. */
-  private reaches(x: number, y: number): number {
-    const d = Math.hypot(x - this.from.x, y - this.from.y);
-    let ms = 0;
-    while (ms < SWEEP && this.edge(ms).r < d) ms += 10;
-    return ms;
-  }
-
   /** Name the parts on screen, before the old pictures are taken. */
   before(): void {
-    for (const [selector, move, lag, ms, gap = 0] of PARTS) {
-      const kind: Part[] = [];
+    for (const [selector, move] of PARTS) {
       let i = 0;
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height || box.bottom < 0 || box.top > this.h) continue;
-        // Its middle, as far as it can be seen.
-        const y = (Math.max(0, box.top) + Math.min(this.h, box.bottom)) / 2;
-        const at = Math.max(0, this.reaches(box.left + box.width / 2, y) * CLOSE + lag + Math.random() * 70);
-        kind.push({ name: '', el, box, move, at, ms, i: i++, was: ground(el), is: '', press: { x: this.x, y: this.y }, running: this.running });
+        this.parts.push({ name: '', el, box, move, i: i++, was: ground(el), is: '', press: { x: this.x, y: this.y }, running: this.running });
       }
-      kind.sort((a, b) => a.at - b.at);
-      for (let n = 1; n < kind.length; n++) kind[n]!.at = Math.max(kind[n]!.at, kind[n - 1]!.at + gap);
-      this.parts.push(...kind);
     }
-    this.parts.sort((a, b) => a.at - b.at).splice(MOST);
+    this.parts.splice(MOST);
     // Everything above only reads, and this only writes, so the page's styles
     // are worked out once. Names meant for page changes are off for now.
     latest?.unname(); // a second press overlaps the first
@@ -336,12 +315,11 @@ export class ThemeShow {
     this.running.push(sweep);
 
     for (const p of this.parts) {
-      const end = p.at + p.ms;
       // Each picture stands on the colour that was behind it. That fades in
-      // before anything moves and out once the page behind has caught up.
-      animate(p, 'old', { backgroundColor: ['transparent', p.was] }, { delay: 0, duration: 60, easing: 'linear' });
-      animate(p, 'old', { opacity: [1, 0] }, { delay: end, duration: 1 });
-      animate(p, 'new', { backgroundColor: [p.is, 'transparent'] }, { delay: Math.max(end, SWEEP), duration: 120, easing: 'linear' });
+      // as it starts to move and out once the page behind has caught up.
+      animate(p, 'old', { backgroundColor: ['transparent', p.was] }, { duration: 60, easing: 'linear' });
+      animate(p, 'old', { opacity: [1, 0] }, { delay: SWEEP, duration: 1 });
+      animate(p, 'new', { backgroundColor: [p.is, 'transparent'] }, { delay: SWEEP, duration: 120, easing: 'linear' });
       p.move(p);
     }
     this.light?.burn(sweep, SWEEP, this.edge);
